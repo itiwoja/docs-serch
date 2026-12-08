@@ -1,0 +1,36 @@
+2024-11-18 00:00:05,112 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=21a3b4c5d6e7f8091a2b3c4d5e6f7081 consumer started topic=order.created.v2 group=cg.hb-dispatcher
+2024-11-18 00:00:05,330 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=21a3b4c5d6e7f8091a2b3c4d5e6f7081 code=HB-5003 consumer group not found: uf:order.cancelled.v1 / cg.hb-dispatcher
+Traceback (most recent call last):
+  File "/app/hb_dispatcher/consumers/__main__.py", line 41, in main
+    await consumer.subscribe("order.cancelled.v1")
+  File "/app/.venv/lib/python3.12/site-packages/ukifune/consumer.py", line 156, in subscribe
+    raise ConsumerGroupMissing(code="HB-5003", stream=stream_key, group=self.group)
+ukifune.errors.ConsumerGroupMissing: HB-5003 NOGROUP No such key 'uf:order.cancelled.v1' or consumer group 'cg.hb-dispatcher'
+2024-11-18 00:00:06,001 WARN  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=21a3b4c5d6e7f8091a2b3c4d5e6f7081 ukifune/groups.yaml に order.cancelled.v1 の定義がありません。ukifune-provision を先にデプロイしてください
+2024-11-18 00:00:30,450 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=32b4c5d6e7f8091a2b3c4d5e6f708192 pod restarting reason=CrashLoopBackOff backoff_sec=40
+
+2024-11-18 02:10:00,020 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-m8n9b] trace_id=43c5d6e7f8091a2b3c4d5e6f70819203 snapshot built depot_id=dep_TOKYO_SHINKIBA orders=211 built_at=2024-11-18T02:10:00Z
+2024-11-18 02:12:31,778 WARN  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-m8n9b] trace_id=43c5d6e7f8091a2b3c4d5e6f70819203 waited for depot lock lock:dispatch:dep_TOKYO_SHINKIBA wait_ms=151700
+2024-11-18 02:12:31,780 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-m8n9b] trace_id=43c5d6e7f8091a2b3c4d5e6f70819203 code=HB-2045 stale snapshot age_sec=151 max_age_sec=120 action=rebuild
+2024-11-18 02:12:32,004 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-m8n9b] trace_id=43c5d6e7f8091a2b3c4d5e6f70819203 snapshot built depot_id=dep_TOKYO_SHINKIBA orders=219 built_at=2024-11-18T02:12:32Z
+2024-11-18 02:13:05,551 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-m8n9b] trace_id=43c5d6e7f8091a2b3c4d5e6f70819203 plan saved plan_id=dsp_01JCYV2B3N4M5Q6W7E8R9T0Y1U solver_status=optimal
+
+2024-11-18 05:30:00,003 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-q4w5e] trace_id=54d6e7f8091a2b3c4d5e6f7081920314 batch optimization started depot_id=dep_OSAKA_SUMINOE stops=164 flag.dispatcher.break.strict_mode=true
+2024-11-18 05:30:22,190 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-q4w5e] trace_id=54d6e7f8091a2b3c4d5e6f7081920314 code=HB-2066 driver shift rule violation driver_id=drv_01JB3C4V5B6N7M8Q9W0E1R2T3Y shift_minutes=812 max_shift_minutes=780 continuous_drive_minutes=255 break_after_minutes=240
+2024-11-18 05:30:22,191 WARN  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-q4w5e] trace_id=54d6e7f8091a2b3c4d5e6f7081920314 拘束時間超過のドライバーを候補から除外しました driver_id=drv_01JB3C4V5B6N7M8Q9W0E1R2T3Y
+2024-11-18 05:30:44,903 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-q4w5e] trace_id=54d6e7f8091a2b3c4d5e6f7081920314 code=HB-2013 infeasible time window order_id=ord_01JCZ1A2S3D4F5G6H7J8K9L0Q1 window_from=2024-11-18T06:00:00Z window_to=2024-11-18T06:30:00Z earliest_eta=2024-11-18T06:52:00Z
+2024-11-18 05:30:45,010 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-q4w5e] trace_id=54d6e7f8091a2b3c4d5e6f7081920314 plan saved plan_id=dsp_01JCZ2Q3W4E5R6T7Y8U9I0O1P2 solver_status=feasible unassigned=1
+
+2024-11-18 07:45:10,600 INFO  [hb-dispatcher] [dispatcher-api-6c7d8e9f0-a1s2d] trace_id=65e7f8091a2b3c4d5e6f708192031425 geocode request order_id=ord_01JD0K1L2Z3X4C5V6B7N8M9Q0W
+2024-11-18 07:45:11,880 ERROR [hb-dispatcher] [dispatcher-api-6c7d8e9f0-a1s2d] trace_id=65e7f8091a2b3c4d5e6f708192031425 code=HB-2031 geocoding failed: address not resolvable order_id=ord_01JD0K1L2Z3X4C5V6B7N8M9Q0W address=[REDACTED] michishirube_status=ZERO_RESULTS
+2024-11-18 07:45:11,882 WARN  [hb-dispatcher] [dispatcher-api-6c7d8e9f0-a1s2d] trace_id=65e7f8091a2b3c4d5e6f708192031425 注文を要確認に設定しました needs_review=true status=pending
+2024-11-18 07:45:12,004 ERROR [hb-dispatcher] [dispatcher-api-6c7d8e9f0-a1s2d] trace_id=76f8091a2b3c4d5e6f70819203142536 code=HB-2031 geocoding failed: address not resolvable order_id=ord_01JD0K1L2Z3X4C5V6B7N8M9Q0X note="同一荷主 shp_01HSEED0000000000000000002 から 37 件連続"
+
+2024-11-18 09:00:00,000 INFO  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=8709a1b2c3d4e5f60718293a4b5c6d7e batch optimization started depot_id=dep_TOKYO_SHINKIBA stops=97 flag.dispatcher.solver.ortools_v9=true
+2024-11-18 09:00:00,415 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=8709a1b2c3d4e5f60718293a4b5c6d7e unhandled exception in solver runner
+Traceback (most recent call last):
+  File "/app/hb_dispatcher/solver/runner.py", line 92, in _build_params
+    params.first_solution_strategy = getattr(routing_enums_pb2.FirstSolutionStrategy, cfg.first_strategy)
+AttributeError: type object 'FirstSolutionStrategy' has no attribute 'PATH_CHEAPEST_ARC '
+2024-11-18 09:00:00,420 WARN  [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=8709a1b2c3d4e5f60718293a4b5c6d7e DISPATCHER_SOLVER_FIRST_STRATEGY に末尾空白があります value="PATH_CHEAPEST_ARC "
+2024-11-18 09:00:00,500 ERROR [hb-dispatcher] [dispatcher-worker-5d8f7c9b6-h2j4k] trace_id=8709a1b2c3d4e5f60718293a4b5c6d7e code=HB-5010 message moved to DLQ topic=order.created.v2 dlq=order.created.v2.dlq delivery_count=5 group=cg.hb-dispatcher

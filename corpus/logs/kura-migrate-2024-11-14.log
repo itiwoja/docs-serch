@@ -1,0 +1,33 @@
+2024-11-14T05:00:01.002Z INFO  kura-migrate [kura-migrate-2024.11.14-1-x9c8v] trace_id=3d7e8f90a1b2c3d4e5f6071829304152 starting migrate:up target=all schemas=api,dispatch,ledger,tsunagu
+2024-11-14T05:00:01.320Z ERROR kura-migrate [kura-migrate-2024.11.14-1-x9c8v] trace_id=3d7e8f90a1b2c3d4e5f6071829304152 code=HB-6009 msg="migration checksum mismatch" name=202411011030_add_cancel_fee_to_orders recorded=5e1f0a9c computed=b2d7c341
+KuraMigrationError: HB-6009 checksum mismatch for 202411011030_add_cancel_fee_to_orders (recorded 5e1f0a9c, computed b2d7c341)
+    at verifyApplied (/app/node_modules/@minamo/kura/dist/migrate/verify.js:61:15)
+    at async runUp (/app/node_modules/@minamo/kura/dist/migrate/up.js:28:5)
+    at async main (/app/node_modules/@minamo/kura/dist/cli.js:112:9)
+2024-11-14T05:00:01.330Z WARN  kura-migrate [kura-migrate-2024.11.14-1-x9c8v] trace_id=3d7e8f90a1b2c3d4e5f6071829304152 適用済みマイグレーションのファイルが変更されています。PR #4821 でコメントだけ修正されたもの
+2024-11-14T05:00:01.400Z INFO  argocd [argocd-application-controller-0] app=hb-api-prd sync wave -2 failed, wave 0 not started
+
+2024-11-14T05:20:00.000Z INFO  hb-api [hb-api-7f9c6d5b8-new01] trace_id=4e8f90a1b2c3d4e5f607182930415263 boot version=2024.11.14-1
+2024-11-14T05:20:00.812Z FATAL hb-api [hb-api-7f9c6d5b8-new01] trace_id=4e8f90a1b2c3d4e5f607182930415263 code=HB-6004 msg="migration pending" expected_latest=202411121500_add_index_orders_status_window applied_latest=202411011030_add_cancel_fee_to_orders
+2024-11-14T05:20:00.813Z INFO  hb-api [hb-api-7f9c6d5b8-new01] trace_id=4e8f90a1b2c3d4e5f607182930415263 readiness=false
+2024-11-14T05:20:01.900Z FATAL hb-ledger [hb-ledger-schema-guard-init] trace_id=5f90a1b2c3d4e5f60718293041526374 code=HB-6004 msg="schema-guard: migration pending" schema=ledger expected_latest=202411111200_add_rounding_mode_check
+
+2024-11-14T06:02:33.410Z INFO  kura-migrate [kura-migrate-2024.11.14-2-p0o9i] trace_id=60a1b2c3d4e5f6071829304152637485 applying 202411121500_add_index_orders_status_window concurrent=true
+2024-11-14T06:02:38.415Z ERROR kura-migrate [kura-migrate-2024.11.14-2-p0o9i] trace_id=60a1b2c3d4e5f6071829304152637485 code=HB-6052 msg="lock timeout" lock_timeout=5s relation=api.orders pg_code=55P03 blocking_pid=91822 blocking_query="UPDATE api.orders SET status = $1 ... (hb-api batch job, running 14m)"
+2024-11-14T06:02:38.420Z WARN  kura-migrate [kura-migrate-2024.11.14-2-p0o9i] trace_id=60a1b2c3d4e5f6071829304152637485 CONCURRENTLY のインデックスが INVALID のまま残っています。DROP INDEX CONCURRENTLY idx_orders_status_window してから再実行してください
+
+2024-11-14T07:15:10.200Z INFO  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=71b2c3d4e5f60718293041526374859a POST /v2/orders:batch job=job_01JCQ0A1B2C3D4E5F6G7H8J9K0 items=500
+2024-11-14T07:15:12.004Z WARN  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=71b2c3d4e5f60718293041526374859a code=HB-6031 msg="deadlock detected, retrying" attempt=1 max_retries=2 pg_code=40P01 tables=api.orders,api.order_items
+2024-11-14T07:15:12.880Z WARN  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=71b2c3d4e5f60718293041526374859a code=HB-6031 msg="deadlock detected, retrying" attempt=2 max_retries=2 pg_code=40P01
+2024-11-14T07:15:13.401Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=71b2c3d4e5f60718293041526374859a code=HB-6031 msg="deadlock not resolved after retries" note="batch inserts order_items before orders lock in one path, reverse in :cancel path"
+2024-11-14T07:15:13.402Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=71b2c3d4e5f60718293041526374859a code=HB-1099 cause_code=HB-6031 job=job_01JCQ0A1B2C3D4E5F6G7H8J9K0 status=failed
+
+2024-11-14T09:40:05.551Z INFO  tsunagu [hb-gateway-6f7a8b9c0-r5t6y] trace_id=82c3d4e5f60718293041526374859aab kura tx begin op=syncCarrierShipments carrier=hokushin rows=4210
+2024-11-14T09:40:15.552Z ERROR tsunagu [hb-gateway-6f7a8b9c0-r5t6y] trace_id=82c3d4e5f60718293041526374859aab code=HB-6020 msg="transaction timeout" tx_timeout_ms=10000 processed=2875
+2024-11-14T09:40:15.560Z WARN  tsunagu [hb-gateway-6f7a8b9c0-r5t6y] trace_id=82c3d4e5f60718293041526374859aab code=HB-6015 msg="N+1 query detected (warn mode)" query="SELECT * FROM tsunagu.carrier_shipments WHERE id = $1" count=2875 threshold=20 hint="include() を使うか一括取得に変更"
+2024-11-14T09:40:15.600Z ERROR tsunagu [hb-gateway-6f7a8b9c0-r5t6y] trace_id=82c3d4e5f60718293041526374859aab 北辰カーゴの状況取り込みに失敗しました。次回の取り込み枠（10:00 UTC = 19:00 JST）で再試行します
+
+2024-11-14T11:00:00.003Z INFO  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=93d4e5f60718293041526374859aabbc GET /v2/orders 200 52ms
+2024-11-14T11:00:04.119Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=a4e5f60718293041526374859aabbccd code=HB-6023 msg="unknown column" table=api.orders column=cancel_fee_sen note="型生成（kura gen）は新しいが DB には未適用。HB-6009 で migrate が止まっているため"
+2024-11-14T11:00:04.120Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=a4e5f60718293041526374859aabbccd code=HB-1099 cause_code=HB-6023 route="POST /v2/orders/:order_id:cancel" status=500
+2024-11-14T11:00:09.700Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=b5f60718293041526374859aabbccdde code=HB-6040 msg="update on soft-deleted row" table=api.orders id=ord_01JCQ3W4E5R6T7Y8U9I0O1P2A3 deleted_at=2024-11-13T22:10:00Z

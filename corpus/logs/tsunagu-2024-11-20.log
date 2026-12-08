@@ -1,0 +1,26 @@
+[2024-11-20T01:00:00.011Z] INFO  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=e8f90a1b2c3d4e5f6071829304152637 tracking_no_pool status carrier=yamaneko remaining=612 low_watermark=500
+[2024-11-20T01:30:00.020Z] WARN  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=f90a1b2c3d4e5f607182930415263748 tracking_no_pool below watermark carrier=yamaneko remaining=488 requesting=10000
+[2024-11-20T01:30:08.031Z] ERROR tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=f90a1b2c3d4e5f607182930415263748 code=HB-4001 carrier=yamaneko msg="carrier auth failed" endpoint=/v2/tracking-numbers/allocate status=401 error=invalid_client
+[2024-11-20T03:12:44.900Z] ERROR tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=0a1b2c3d4e5f60718293041526374859 code=HB-4012 carrier=yamaneko msg="tracking number pool exhausted" remaining=0 last_allocation_ok_at=2024-11-18T22:00:03Z
+[2024-11-20T03:12:44.902Z] WARN  tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=0a1b2c3d4e5f60718293041526374859 msg="伝票番号の在庫が尽きました。Vault のクライアントシークレット（tsunagu/carriers/yamaneko）が 11/18 にローテーションされ、Pod に反映されていません"
+
+[2024-11-20T04:20:15.330Z] INFO  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=1b2c3d4e5f6071829304152637485960 webhook received route="POST /hooks/yamaneko" status_raw=DELIVERY_LOCKER
+[2024-11-20T04:20:15.332Z] WARN  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=1b2c3d4e5f6071829304152637485960 code=HB-4040 carrier=yamaneko msg="unknown carrier status" raw_status=DELIVERY_LOCKER mapped_to=in_transit shipment_id=cs_01JD4A5S6D7F8G9H0J1K2L3Z4X
+[2024-11-20T04:20:15.400Z] WARN  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=2c3d4e5f607182930415263748596071 code=HB-4040 carrier=yamaneko msg="unknown carrier status" raw_status=DELIVERY_LOCKER count_today=318 note="ヤマネコ便が 11/20 から宅配ロッカー配達のステータスを追加"
+[2024-11-20T04:20:16.000Z] INFO  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=2c3d4e5f607182930415263748596071 publish topic=carrier.status_updated.v1 partition=p3 status=in_transit
+
+[2024-11-20T06:00:02.120Z] INFO  tsunagu hb-gateway-6f7a8b9c0-sftp-0 trace_id=3d4e5f60718293041526374859607182 hokushin status import file=/outbox/status_20241120_1500.csv rows=1204
+[2024-11-20T06:00:02.480Z] ERROR tsunagu hb-gateway-6f7a8b9c0-sftp-0 trace_id=3d4e5f60718293041526374859607182 code=HB-4046 carrier=hokushin msg="CSV format error" line=388 expected_columns=23 actual_columns=24 sample="...,\"東京都江東区新木場1-2-3, 倉庫B\",..."
+[2024-11-20T06:00:02.481Z] WARN  tsunagu hb-gateway-6f7a8b9c0-sftp-0 trace_id=3d4e5f60718293041526374859607182 msg="住所に半角カンマが含まれ、引用符の閉じ忘れで列がずれています" skipped_rows=1
+[2024-11-20T06:00:03.900Z] ERROR tsunagu hb-gateway-6f7a8b9c0-sftp-0 trace_id=3d4e5f60718293041526374859607182 code=HB-4046 carrier=hokushin msg="CSV format error" line=389-1204 reason="invalid byte sequence for UTF-8" note="file encoded in Shift_JIS from line 389 (北辰側システム切替)"
+[2024-11-20T06:00:04.010Z] INFO  tsunagu hb-gateway-6f7a8b9c0-sftp-0 trace_id=3d4e5f60718293041526374859607182 hokushin status import finished imported=387 skipped=817
+
+[2024-11-20T08:31:20.000Z] INFO  tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=4e5f6071829304152637485960718293 consumer received topic=dispatch.replanned.v1 order_id=ord_01JD5Q6W7E8R9T0Y1U2I3O4P5A
+[2024-11-20T08:31:20.410Z] ERROR tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=4e5f6071829304152637485960718293 code=HB-4060 carrier=yamaneko msg="shipment cancel rejected: already picked up" shipment_id=cs_01JD5Q7Z8X9C0V1B2N3M4Q5W6E carrier_status=PICKUP_DONE
+[2024-11-20T08:31:20.412Z] WARN  tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=4e5f6071829304152637485960718293 msg="再配車で担当が変わりましたが、ヤマネコ便は集荷済みです。運送会社への電話連絡が必要です" ticket_required=true
+[2024-11-20T08:31:20.500Z] ERROR tsunagu hb-gateway-6f7a8b9c0-u7i8o trace_id=4e5f6071829304152637485960718293 code=HB-5012 topic=dispatch.replanned.v1 group=cg.tsunagu msg="permanent error, sent to DLQ"
+
+[2024-11-20T10:05:00.005Z] INFO  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=5f607182930415263748596071829304 bulk createShipment started carrier=yamaneko count=1450 rps_config=18
+[2024-11-20T10:05:03.770Z] WARN  tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=5f607182930415263748596071829304 code=HB-4031 carrier=yamaneko msg="carrier rate limit (429)" retry_after_ms=1000 pods_running=3 note="TSUNAGU_YAMANEKO_RPS は Pod 単位ではなく全体で 18。HPA で Pod が 3 に増えた際に共有バケットのキー名が pod 名入りになっていた"
+[2024-11-20T10:05:09.211Z] ERROR tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=5f607182930415263748596071829304 code=HB-4031 carrier=yamaneko msg="carrier rate limit (429)" consecutive=25
+[2024-11-20T10:05:09.300Z] ERROR tsunagu hb-gateway-6f7a8b9c0-r5t6y trace_id=5f607182930415263748596071829304 code=HB-4044 carrier=yamaneko msg="circuit breaker open" failures_60s=25 threshold=10

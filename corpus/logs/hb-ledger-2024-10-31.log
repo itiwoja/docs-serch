@@ -1,0 +1,29 @@
+{"ts":"2024-10-31T16:00:00.004Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"9a1b2c3d4e5f60718293a4b5c6d7e8f0","msg":"closing job started","period":"2024-10","target_shippers":214,"rounding_mode":"bankers","rounding_effective_from":"2024-10"}
+{"ts":"2024-10-31T16:00:01.230Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"9a1b2c3d4e5f60718293a4b5c6d7e8f0","msg":"closing period state changed","shipper":"shp_01HSEED0000000000000000001","period":"2024-10","from":"open","to":"closing"}
+{"ts":"2024-10-31T16:00:01.402Z","level":"WARN","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"9a1b2c3d4e5f60718293a4b5c6d7e8f0","code":"HB-3012","msg":"failed to acquire closing lock","shipper":"shp_01HV2N8B4C6X1Z3L5K7J9H0G2F","period":"2024-10","attempt":1,"max_attempts":6,"retry_in_sec":300,"holder_pid":48122}
+{"ts":"2024-10-31T16:25:01.410Z","level":"ERROR","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"9a1b2c3d4e5f60718293a4b5c6d7e8f0","code":"HB-3012","msg":"failed to acquire closing lock","shipper":"shp_01HV2N8B4C6X1Z3L5K7J9H0G2F","period":"2024-10","attempt":6,"max_attempts":6,"lock_ttl_sec":900,"holder_pid":48122,"detail":"前回の締めジョブのロックが残っている可能性があります。ledgerctl closing unlock を検討してください"}
+{"ts":"2024-10-31T16:25:01.500Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"9a1b2c3d4e5f60718293a4b5c6d7e8f0","msg":"shipper skipped","shipper":"shp_01HV2N8B4C6X1Z3L5K7J9H0G2F","reason":"lock_unavailable"}
+
+{"ts":"2024-10-31T16:04:12.881Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"ab2c3d4e5f60718293a4b5c6d7e8f091","msg":"invoice draft created","invoice_id":"inv_01JBH7J8K9L0Z1X2C3V4B5N6M7","shipper":"shp_01HSEED0000000000000000002","period":"2024-10","subtotal_sen":4823745,"tax_sen":482374,"rounding_mode":"truncate"}
+{"ts":"2024-10-31T16:04:12.882Z","level":"ERROR","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"ab2c3d4e5f60718293a4b5c6d7e8f091","code":"HB-3018","msg":"rounding mode mismatch","invoice_id":"inv_01JBH7J8K9L0Z1X2C3V4B5N6M7","period":"2024-10","expected":"bankers","actual":"truncate","flag":"ledger.rounding.bankers","flag_value":false,"detail":"期間 2024-10 は銀行丸めの対象ですが、荷主のフラグが OFF のため切り捨てで計算されました"}
+{"ts":"2024-10-31T16:04:12.900Z","level":"WARN","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"ab2c3d4e5f60718293a4b5c6d7e8f091","msg":"closing halted for shipper","shipper":"shp_01HSEED0000000000000000002","state":"closing"}
+
+{"ts":"2024-10-31T16:31:40.010Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"bc3d4e5f60718293a4b5c6d7e8f09102","msg":"reconciliation started","shipper":"shp_01HW5E6R7T8Y9U0I1O2P3A4S5D","entries":18233}
+{"ts":"2024-10-31T16:31:52.664Z","level":"ERROR","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"bc3d4e5f60718293a4b5c6d7e8f09102","code":"HB-3033","msg":"reconciliation mismatch between ledger and tariff recalculation","shipper":"shp_01HW5E6R7T8Y9U0I1O2P3A4S5D","ledger_total_sen":129884500,"recalc_total_sen":129887200,"diff_sen":-2700,"mismatched_entries":9}
+{"ts":"2024-10-31T16:31:52.670Z","level":"WARN","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"bc3d4e5f60718293a4b5c6d7e8f09102","msg":"tariff changed within period","tariff_id":"trf_01JB0Q1W2E3R4T5Y6U7I8O9P0A","valid_from":"2024-10-15T15:00:00Z","note":"valid_from is JST 2024-10-16 00:00; entries between were priced with old tariff"}
+{"ts":"2024-10-31T16:31:52.700Z","level":"INFO","svc":"hb-ledger","pod":"ledger-closing-28839360-7kd2s","trace_id":"bc3d4e5f60718293a4b5c6d7e8f09102","msg":"diff report written","path":"s3://hb-blob/ledger/diff/2024-10/shp_01HW5E6R7T8Y9U0I1O2P3A4S5D.csv"}
+
+{"ts":"2024-10-31T17:02:03.551Z","level":"INFO","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-p0o9i","trace_id":"cd4e5f60718293a4b5c6d7e8f0910213","msg":"consumer received","topic":"carrier.status_updated.v1","group":"cg.hb-ledger","event_id":"evt_01JBHB2N3M4Q5W6E7R8T9Y0U1I"}
+panic: assignment to entry in nil map
+
+goroutine 214 [running]:
+github.com/minamo-lt/hakobune/services/hb-ledger/internal/settlement.(*Accumulator).Add(0xc0004a2f00, {0xc000b81200, 0x1a}, 0x2b5c)
+	/src/services/hb-ledger/internal/settlement/accumulator.go:57 +0x1c5
+github.com/minamo-lt/hakobune/services/hb-ledger/internal/consumer.(*CarrierStatusHandler).Handle(0xc0001f6c80, {0x1d4e8a0, 0xc000a1e000}, 0xc000c3a000)
+	/src/services/hb-ledger/internal/consumer/carrier_status.go:88 +0x3a9
+github.com/minamo-lt/ukifune-go.(*Consumer).dispatch(0xc0001e2000, {0x1d4e8a0, 0xc000a1e000}, 0xc000c3a000)
+	/go/pkg/mod/github.com/minamo-lt/ukifune-go@v1.6.2/consumer.go:241 +0x112
+created by github.com/minamo-lt/ukifune-go.(*Consumer).Run in goroutine 1
+	/go/pkg/mod/github.com/minamo-lt/ukifune-go@v1.6.2/consumer.go:198 +0x2e5
+{"ts":"2024-10-31T17:02:09.002Z","level":"INFO","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-p0o9i","trace_id":"de5f60718293a4b5c6d7e8f091021324","msg":"service started","version":"2024.10.29-1","port":8300}
+{"ts":"2024-10-31T17:02:39.010Z","level":"WARN","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-l2k3j","trace_id":"cd4e5f60718293a4b5c6d7e8f0910213","code":"HB-5014","msg":"message reclaimed after ack timeout","topic":"carrier.status_updated.v1","event_id":"evt_01JBHB2N3M4Q5W6E7R8T9Y0U1I","delivery_count":2}

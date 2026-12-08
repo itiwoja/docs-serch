@@ -1,0 +1,35 @@
+2024-11-12T01:20:11.402Z INFO  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=a3f1c2d4e5b60718293a4b5c6d7e8f90 GET /v2/orders 200 41ms tenant=shp_01HSEED0000000000000000001
+2024-11-12T01:20:13.877Z WARN  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=b4a2d3e5f6c70819203b4c5d6e7f8091 kura pool usage high in_use=19 max=20 waiting=7
+2024-11-12T01:20:18.881Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=c5b3e4f607d8192a314c5d6e7f809102 code=HB-6001 msg="connection pool exhausted" acquire_timeout_ms=5000 pool_max=20 waiting=31
+2024-11-12T01:20:18.882Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=c5b3e4f607d8192a314c5d6e7f809102 code=HB-1099 cause_code=HB-6001 route="GET /v2/orders" status=500 msg="internal error"
+KuraPoolExhaustedError: HB-6001 connection pool exhausted (acquire timeout 5000ms, max 20)
+    at Pool.acquire (/app/node_modules/@minamo/kura/dist/pool.js:142:23)
+    at async Kura.replicaOrPrimary (/app/node_modules/@minamo/kura/dist/kura.js:77:20)
+    at async listOrders (/app/dist/routes/v2/orders/list.js:58:17)
+    at async Object.handler (/app/dist/routes/v2/orders/index.js:22:12)
+2024-11-12T01:20:25.004Z WARN  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=d6c4f50718e92a3b425d6e7f80910213 long transaction detected duration_ms=48210 sql="SELECT ... FROM api.orders WHERE created_at >= $1" note="period 92 days, no index hit"
+
+2024-11-12T03:05:40.120Z INFO  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=e7d5061829fa3b4c536e7f8091021324 jwks refreshed kid_count=2 cache_sec=600
+2024-11-12T03:06:02.551Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=f8e6172930ab4c5d647f809102132435 code=HB-1005 msg="JWT signature invalid" kid=hb-2024-11-b reason="unknown kid after refetch" iss=https://auth.hakobune.minamo-lt.jp
+2024-11-12T03:06:02.553Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=0907283a41bc5d6e75809102132435f8 code=HB-1005 msg="JWT signature invalid" kid=hb-2024-11-b reason="unknown kid, refetch suppressed (already refetched within 60s)"
+2024-11-12T03:06:05.902Z WARN  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=1a18394b52cd6e7f86910213243506a9 鍵ローテーション中の可能性: auth サーバーの JWKS に kid=hb-2024-11-b が未公開
+2024-11-12T03:16:40.130Z INFO  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=2b294a5c63de7f8097a21324354617ba jwks refreshed kid_count=3 cache_sec=600
+
+2024-11-12T04:44:00.300Z INFO  hb-api [hb-api-7f9c6d5b8-9mz2p] trace_id=3c3a5b6d74ef809a18b324354657281c PATCH /v2/orders/ord_01JC3R5T7Y9U1I3O5P7A9S1D3F 200 22ms
+2024-11-12T04:44:00.712Z ERROR hb-api [hb-api-7f9c6d5b8-9mz2p] trace_id=4d4b6c7e85f091ab29c435465768392d code=HB-6012 msg="optimistic lock failed" table=api.orders id=ord_01JC3R5T7Y9U1I3O5P7A9S1D3F expected_version=3 actual_version=4
+2024-11-12T04:44:00.713Z WARN  hb-api [hb-api-7f9c6d5b8-9mz2p] trace_id=4d4b6c7e85f091ab29c435465768392d code=HB-1054 status=412 msg="If-Match version mismatch" cause_code=HB-6012 detail="注文が他の更新と競合しました。最新を取得してから再度更新してください"
+2024-11-12T04:44:01.020Z ERROR hb-api [hb-api-7f9c6d5b8-9mz2p] trace_id=5e5c7d8f96a102bc3ad546576879403e code=HB-1051 status=409 msg="invalid status transition" from=picked_up to=cancelled order_id=ord_01JC3R5T7Y9U1I3O5P7A9S1D3F
+
+2024-11-12T06:10:15.450Z INFO  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=6f6d8e90a7b213cd4be65768798a514f GET /v2/orders?limit=200 200 64ms next_cursor=issued
+2024-11-12T06:27:44.019Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=707e9fa1b8c324de5cf768798a9b6250 code=HB-1060 status=400 msg="cursor expired" cursor_age_sec=1049 ttl_sec=900 tenant=shp_01HV2N8B4C6X1Z3L5K7J9H0G2F
+2024-11-12T06:27:44.400Z ERROR hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=818fa0b2c9d435ef6d0879a9bac07361 code=HB-1060 status=400 msg="cursor signature mismatch" note="client appended &page=2 (v1 style) to cursor URL"
+2024-11-12T06:27:45.100Z WARN  hb-api [hb-api-7f9c6d5b8-2kq4x] trace_id=818fa0b2c9d435ef6d0879a9bac07361 unknown query parameter ignored name=page hint="v2 はカーソル方式です"
+
+2024-11-12T08:59:59.990Z INFO  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=9290b1c3dae546f07e198abacbd18472 consumer started topic=dispatch.assigned.v1 group=cg.hb-api
+2024-11-12T09:00:03.115Z ERROR hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=a3a1c2d4ebf657018f29bacbdce29583 uncaughtException
+TypeError: Cannot read properties of undefined (reading 'driverId')
+    at applyAssignment (/app/dist/consumers/dispatchAssigned.js:41:38)
+    at UkifuneConsumer.handle (/app/node_modules/@minamo/ukifune/dist/consumer.js:203:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+2024-11-12T09:00:03.120Z WARN  hb-api [hb-api-7f9c6d5b8-6vbn1] trace_id=a3a1c2d4ebf657018f29bacbdce29583 code=HB-5025 msg="schema_version mismatch" topic=dispatch.assigned.v1 expected=1 got=2 note="payload.assignment renamed to payload.assignments"
+2024-11-12T09:00:04.002Z INFO  hb-api [hb-api-7f9c6d5b8-qw81z] trace_id=b4b2d3e5fc0768129f3acbdcedf3a694 pod restarted reason=uncaughtException restart_count=3

@@ -1,0 +1,29 @@
+{"ts":"2024-11-08T01:02:03.004Z","level":"info","svc":"uf-relay","pod":"uf-relay-7c8d9e0f1-a2s3d","trace_id":"6a1b2c3d4e5f60718293a4b5c6d7e8f9","msg":"outbox relay tick","published":100,"lag_ms":420}
+{"ts":"2024-11-08T01:02:04.881Z","level":"warn","svc":"uf-relay","pod":"uf-relay-7c8d9e0f1-a2s3d","trace_id":"6a1b2c3d4e5f60718293a4b5c6d7e8f9","code":"HB-5001","msg":"publish failed, retrying","topic":"order.created.v2","attempt":2,"backoff_ms":400,"error":"READONLY You can't write against a read only replica."}
+{"ts":"2024-11-08T01:02:06.500Z","level":"error","svc":"uf-relay","pod":"uf-relay-7c8d9e0f1-a2s3d","trace_id":"6a1b2c3d4e5f60718293a4b5c6d7e8f9","code":"HB-5001","msg":"publish failed","topic":"order.created.v2","attempt":3,"error":"READONLY You can't write against a read only replica.","note":"redis-ukifune shard-1 failover in progress"}
+{"ts":"2024-11-08T01:02:06.510Z","level":"error","svc":"hb-dispatcher","pod":"dispatcher-worker-5d8f7c9b6-h2j4k","trace_id":"7b2c3d4e5f60718293a4b5c6d7e8f90a","code":"HB-5050","msg":"Redis 接続が切断されました。5 秒後に再接続します","stream":"uf:order.created.v2"}
+{"ts":"2024-11-08T01:02:11.700Z","level":"info","svc":"uf-relay","pod":"uf-relay-7c8d9e0f1-a2s3d","trace_id":"8c3d4e5f60718293a4b5c6d7e8f90a1b","msg":"outbox relay tick","published":100,"backlog":2311,"lag_ms":8820}
+
+{"ts":"2024-11-08T02:40:10.220Z","level":"error","svc":"hb-dispatcher","pod":"dispatcher-worker-5d8f7c9b6-m8n9b","trace_id":"9d4e5f60718293a4b5c6d7e8f90a1b2c","code":"HB-5020","msg":"payload too large","topic":"dispatch.assigned.v1","size_bytes":411932,"max_bytes":262144,"plan_id":"dsp_01JBT1Q2W3E4R5T6Y7U8I9O0P1"}
+Traceback (most recent call last):
+  File "/app/hb_dispatcher/publish.py", line 58, in publish_assignments
+    await producer.publish("dispatch.assigned.v1", payload)
+  File "/app/.venv/lib/python3.12/site-packages/ukifune/producer.py", line 91, in publish
+    raise PayloadTooLarge(code="HB-5020", size=len(body), limit=self.max_payload_bytes)
+ukifune.errors.PayloadTooLarge: HB-5020 payload 411932 bytes exceeds UKIFUNE_MAX_PAYLOAD_BYTES=262144
+{"ts":"2024-11-08T02:40:10.230Z","level":"error","svc":"hb-dispatcher","pod":"dispatcher-worker-5d8f7c9b6-m8n9b","trace_id":"9d4e5f60718293a4b5c6d7e8f90a1b2c","code":"HB-2070","msg":"dispatch.assigned.v1 の発行に失敗しました","hint":"経路ジオメトリを hb-blob に置き blob_ref で渡す"}
+
+{"ts":"2024-11-08T04:15:00.000Z","level":"info","svc":"hb-api","pod":"hb-api-7f9c6d5b8-2kq4x","trace_id":"ae5f60718293a4b5c6d7e8f90a1b2c3d","msg":"consumer started","topic":"carrier.status_updated.v1","group":"cg.hb-api","partitions":8}
+{"ts":"2024-11-08T04:15:02.330Z","level":"warn","svc":"hb-api","pod":"hb-api-7f9c6d5b8-2kq4x","trace_id":"bf60718293a4b5c6d7e8f90a1b2c3d4e","code":"HB-5025","msg":"schema_version mismatch","topic":"carrier.status_updated.v1","expected":1,"got":2,"event_id":"evt_01JBTA1B2C3D4E5F6G7H8J9K0L","flag":"ukifune.consumer.strict_schema"}
+{"ts":"2024-11-08T04:15:02.331Z","level":"error","svc":"hb-api","pod":"hb-api-7f9c6d5b8-2kq4x","trace_id":"bf60718293a4b5c6d7e8f90a1b2c3d4e","code":"HB-5012","msg":"permanent error, sent to DLQ","topic":"carrier.status_updated.v1","dlq":"carrier.status_updated.v1.dlq","consumer_group":"cg.hb-api"}
+{"ts":"2024-11-08T04:15:30.902Z","level":"warn","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-p0o9i","trace_id":"c0718293a4b5c6d7e8f90a1b2c3d4e5f","code":"HB-5025","msg":"schema_version mismatch","topic":"carrier.status_updated.v1","expected":1,"got":2,"consumer_group":"cg.hb-ledger","note":"Tsunagu が版を上げずに v1 トピックへ schema_version=2 を発行している"}
+{"ts":"2024-11-08T04:20:00.000Z","level":"warn","svc":"ukifune-monitor","pod":"ukifune-monitor-0","trace_id":"d18293a4b5c6d7e8f90a1b2c3d4e5f60","msg":"DLQ inflow alert","dlq":"carrier.status_updated.v1.dlq","inflow_5m":1342,"threshold":100}
+
+{"ts":"2024-11-08T06:00:00.000Z","level":"warn","svc":"ukifune-monitor","pod":"ukifune-monitor-0","trace_id":"e293a4b5c6d7e8f90a1b2c3d4e5f6071","msg":"consumer lag high","stream":"uf:order.created.v2","group":"cg.hb-ledger","lag":846120,"maxlen":1000000,"ratio":0.85}
+{"ts":"2024-11-08T06:41:12.003Z","level":"error","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-l2k3j","trace_id":"f3a4b5c6d7e8f90a1b2c3d4e5f607182","code":"HB-5031","msg":"messages trimmed before consumption","stream":"uf:order.created.v2","group":"cg.hb-ledger","last_delivered_id":"1731030011223-0","first_entry_id":"1731036702118-0","estimated_lost":20334}
+{"ts":"2024-11-08T06:41:12.004Z","level":"ERROR","svc":"hb-ledger","pod":"hb-ledger-5b6c7d8e9-l2k3j","trace_id":"f3a4b5c6d7e8f90a1b2c3d4e5f607182","msg":"未読メッセージがトリミングで失われました。outbox_events から該当期間を再発行してください","from":"2024-11-08T01:40:11Z","to":"2024-11-08T03:31:42Z"}
+
+{"ts":"2024-11-08T09:10:00.400Z","level":"info","svc":"ukifune-cli","pod":"ops-shell-ab12c","trace_id":"0a4b5c6d7e8f90a1b2c3d4e5f6071829","msg":"dlq replay","topic":"carrier.status_updated.v1","group":null,"ids":"all","rate":20,"cli_version":"0.8.3"}
+{"ts":"2024-11-08T09:10:00.512Z","level":"error","svc":"ukifune-cli","pod":"ops-shell-ab12c","trace_id":"0a4b5c6d7e8f90a1b2c3d4e5f6071829","code":"HB-5007","msg":"replay stream not found","stream":"uf:carrier.status_updated.v1.replay.","detail":"--group が未指定です"}
+{"ts":"2024-11-08T09:12:44.001Z","level":"info","svc":"ukifune-cli","pod":"ops-shell-ab12c","trace_id":"1b5c6d7e8f90a1b2c3d4e5f607182930","msg":"dlq replay","topic":"carrier.status_updated.v1","group":"cg.hb-api","replayed":1342,"rate":50,"cli_version":"0.9.1"}
+{"ts":"2024-11-08T09:12:50.330Z","level":"warn","svc":"hb-api","pod":"hb-api-7f9c6d5b8-9mz2p","trace_id":"2c6d7e8f90a1b2c3d4e5f60718293041","code":"HB-5041","msg":"XAUTOCLAIM conflict","stream":"uf:carrier.status_updated.v1.replay.cg.hb-api","claimed_by_other":17}

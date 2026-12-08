@@ -1,0 +1,24 @@
+time=2024-11-01T00:12:10.330Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=e1f2a3b4c5d60718293a4b5c6d7e8f90 msg="consumer received" topic=order.cancelled.v1 event_id=evt_01JBJ0A1S2D3F4G5H6J7K8L9Z0
+time=2024-11-01T00:12:10.351Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=e1f2a3b4c5d60718293a4b5c6d7e8f90 code=HB-3010 msg="write to closed period rejected" period=2024-10 shipper=shp_01HSEED0000000000000000001 entry_kind=cancel_fee amount_sen=55000 pg_error="ERROR: period 2024-10 is closed (trg_reject_closed_period)"
+time=2024-11-01T00:12:10.352Z level=WARN svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=e1f2a3b4c5d60718293a4b5c6d7e8f90 msg="キャンセル料の計上先期間が締め済みです。occurred_at は 2024-10-31T15:12:00Z (JST 11/01 00:12) のため本来は 2024-11 に計上すべき" note="period derived from UTC date instead of JST"
+time=2024-11-01T00:12:12.360Z level=WARN svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=e1f2a3b4c5d60718293a4b5c6d7e8f90 msg="nack, will retry" delivery_count=1 backoff_ms=2000
+time=2024-11-01T00:12:42.400Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=e1f2a3b4c5d60718293a4b5c6d7e8f90 code=HB-5010 msg="moved to DLQ" topic=order.cancelled.v1 dlq=order.cancelled.v1.dlq delivery_count=5 group=cg.hb-ledger
+
+time=2024-11-01T01:40:00.100Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=f2a3b4c5d6e70819203a4b5c6d7e8f91 msg="pricing order" order_id=ord_01JBJ3Q4W5E6R7T8Y9U0I1O2P3 zone_from=13 zone_to=47 weight_band=W20
+time=2024-11-01T01:40:00.118Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=f2a3b4c5d6e70819203a4b5c6d7e8f91 code=HB-3045 msg="tariff not found" shipper=shp_01HX8C9V0B1N2M3Q4W5E6R7T8Y zone_from=13 zone_to=47 weight_band=W20 at=2024-11-01T01:39:58Z
+time=2024-11-01T01:40:00.119Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=f2a3b4c5d6e70819203a4b5c6d7e8f91 msg="運賃表に沖縄（zone 47）向けの行が登録されていません" action=permanent_error
+time=2024-11-01T01:40:00.125Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=f2a3b4c5d6e70819203a4b5c6d7e8f91 code=HB-5012 msg="permanent error, sent to DLQ without retry" topic=order.created.v2 group=cg.hb-ledger
+
+time=2024-11-01T03:15:22.700Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=a3b4c5d6e7f8091a2b3c4d5e6f708192 msg="POST /internal/adjustments" caller=svc_hb-api
+time=2024-11-01T03:15:22.712Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=a3b4c5d6e7f8091a2b3c4d5e6f708192 code=HB-3001 msg="float-derived amount detected" field=amount_sen raw="1234.5600000000002" caller=svc_hb-api detail="金額に小数が含まれています。銭単位の整数で送ってください"
+time=2024-11-01T03:15:22.713Z level=WARN svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=a3b4c5d6e7f8091a2b3c4d5e6f708192 msg="caller likely used v1 compat toV1Amount() result" hint="src/compat/v1/money.ts"
+time=2024-11-01T03:15:22.720Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-p0o9i trace_id=a3b4c5d6e7f8091a2b3c4d5e6f708192 msg="response" status=400
+
+time=2024-11-01T06:02:10.000Z level=INFO svc=hb-ledger pod=ledgerctl-adhoc-9x8c7 trace_id=b4c5d6e7f8091a2b3c4d5e6f70819203 msg="ledgerctl adjust" shipper=shp_01HW5E6R7T8Y9U0I1O2P3A4S5D ref=inv_01JBH9A8S7D6F5G4H3J2K1L0Z9 amount_sen=-38500000 reason="二重請求の返金"
+time=2024-11-01T06:02:10.410Z level=ERROR svc=hb-ledger pod=ledgerctl-adhoc-9x8c7 trace_id=b4c5d6e7f8091a2b3c4d5e6f70819203 code=HB-3040 msg="resulting invoice total would be negative" period=2024-11 projected_total_sen=-12650300 requires=--allow-negative
+time=2024-11-01T06:02:10.411Z level=WARN svc=hb-ledger pod=ledgerctl-adhoc-9x8c7 trace_id=b4c5d6e7f8091a2b3c4d5e6f70819203 msg="締め凍結期間中です。経理承認と SRE 承認の両方が必要です" freeze_window=2024-10-30..2024-11-01
+
+time=2024-11-01T08:00:00.003Z level=INFO svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=c5d6e7f8091a2b3c4d5e6f7081920314 msg="carrier settlement import" carrier=saikai period=2024-10 rows=3120
+time=2024-11-01T08:00:05.611Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=c5d6e7f8091a2b3c4d5e6f7081920314 code=HB-3081 msg="carrier settlement mismatch" carrier=saikai period=2024-10 ours_sen=91822050 theirs_sen=91822100 diff_sen=50 rows_mismatched=101
+time=2024-11-01T08:00:05.612Z level=WARN svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=c5d6e7f8091a2b3c4d5e6f7081920314 msg="difference pattern: 101 rows x 0.5 sen, carrier uses round-half-up, we use bankers since 2024-10"
+time=2024-11-01T08:00:05.700Z level=ERROR svc=hb-ledger pod=hb-ledger-5b6c7d8e9-l2k3j trace_id=c5d6e7f8091a2b3c4d5e6f7081920314 code=HB-3051 msg="payee bank account invalid" carrier=hokushin field=branch_code value=null

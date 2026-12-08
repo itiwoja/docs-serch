@@ -1,0 +1,3 @@
+.venv/
+kc.db
+__pycache__/

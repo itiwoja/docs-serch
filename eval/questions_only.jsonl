@@ -1,0 +1,70 @@
+{"id": "q01", "question": "POST /v2/orders のリトライ処理を入れたら、2 回目の送信で 409 と HB-1024 が返るようになった。少し待って再送すれば通るのか、それとも送り方を直す必要があるのか？"}
+{"id": "q02", "question": "kura でドライバー情報を更新すると HB-6010 が出る。とりあえず同じ処理を数回リトライするようにしたが、何度やっても通らない。正しい対処は？"}
+{"id": "q03", "question": "請求書の宛名を直すために再発行 API を呼んだら 423 と HB-1047 が返ってきた。何が原因で、どうすればいい？"}
+{"id": "q04", "question": "月次の締めジョブが HB-3018 を出して、ある荷主だけ締めが止まった（period=2024-10）。何を確認して直せばいい？"}
+{"id": "q05", "question": "配車最適化のワーカーで HB-2052 が出ている。Pod のメモリ上限を上げれば解決する？ 何か自動で再試行される？"}
+{"id": "q06", "question": "本番で新しいトピックを購読する変更をデプロイしたら、dispatcher のワーカーが起動直後に HB-5003 で落ちて CrashLoopBackOff になった。何が足りない？"}
+{"id": "q07", "question": "ヤマネコ便から届く Webhook がすべて 401 と HB-4022 になる。秘密鍵の設定は正しいはず。どこを疑えばいい？"}
+{"id": "q08", "question": "毎月決まった日の深夜だけ、西海運輸向けの送信で HB-4013 のアラートが大量に鳴る。503 なのに Retry-After が付いていない。どう扱えばいい？"}
+{"id": "q09", "question": "Tsunagu から svc_ トークンを付けて hb-api の GET /v2/orders/{id} を呼ぶと 400 の HB-1009 が返る。認証は通っているように見えるが、何が足りない？"}
+{"id": "q10", "question": "ledgerctl adjust で返金分のマイナス調整を入れようとしたら HB-3040 で止まった。どうすれば通せる？"}
+{"id": "q11", "question": "配車結果を発行するところで次の例外が出て、割り当て結果のイベントが出ていない。上限を上げればいい？ `ukifune.errors.PayloadTooLarge: HB-5020 payload 411932 bytes exceeds UKIFUNE_MAX_PAYLOAD_BYTES=262144`"}
+{"id": "q12", "question": "dispatcher の最適化が急に全く動かなくなり、order.created.v2 のメッセージが DLQ に行く。ログにはこれが出ている。 `AttributeError: type object 'FirstSolutionStrategy' has no attribute 'PATH_CHEAPEST_ARC '`"}
+{"id": "q13", "question": "デプロイで migrate ジョブが失敗し、アプリが一切出なくなった。コメントを直しただけなのに。 `KuraMigrationError: HB-6009 checksum mismatch for 202411011030_add_cancel_fee_to_orders (recorded 5e1f0a9c, computed b2d7c341)`"}
+{"id": "q14", "question": "hb-api の配車割り当てイベントの購読処理で Pod が再起動を繰り返す。原因は？ `TypeError: Cannot read properties of undefined (reading 'driverId') at applyAssignment (/app/dist/consumers/dispatchAssigned.js:41:38)`"}
+{"id": "q15", "question": "ledger が運送会社ステータス更新のイベントを処理中にプロセスごと落ちた。そのメッセージがその後どうなったかも知りたい。 `panic: assignment to entry in nil map` `internal/settlement.(*Accumulator).Add`"}
+{"id": "q16", "question": "購読側のサービスがメッセージを受け取らなくなり、ログに次が延々と出続けている。再起動しないと直らないのはなぜ？ `HB-5001 connection lost: READONLY You can't write against a read only replica.`"}
+{"id": "q17", "question": "GET /v2/orders が 500 を返すようになった。何が接続を使い切っている？ `KuraPoolExhaustedError: HB-6001 connection pool exhausted (acquire timeout 5000ms, max 20) at async Kura.replicaOrPrimary`"}
+{"id": "q18", "question": "インデックスを追加するマイグレーションが失敗した。そのまま再実行していい？ `code=HB-6052 msg=\"lock timeout\" lock_timeout=5s relation=api.orders pg_code=55P03`"}
+{"id": "q19", "question": "西海運輸への出荷登録が失敗して、メッセージが再送されずに DLQ に入った。 `EncodeError: HB-4050 unmappable character U+20BB7 at encodeSjis (/app/dist/adapters/saikai/encoding.js:22:11)`"}
+{"id": "q20", "question": "西海運輸の API から次の SOAP Fault が返ってくる。こちらが送っている何が悪い？ `faultcode: Client.InvalidKyakuRef, faultstring: 顧客参照番号の形式が不正です`"}
+{"id": "q21", "question": "注文一覧を順にたどるクライアントで、2 ページ目以降の取得が 400 になる。 `code=HB-1060 status=400 msg=\"cursor signature mismatch\"`"}
+{"id": "q22", "question": "一括注文で数百件まとめて送ると hb-api が 500 を返す。ログはこれ。 `UkifuneError: HB-5011 message too large: stream=uf:order.bulk_created size=91342 limit=65536`"}
+{"id": "q23", "question": "注文を作るクライアントで、タイムアウト後に送り直すと注文が 2 件できてしまうことがある。同じ依頼を何度送っても 1 件しか作られないようにするには、リクエストに何を付ければいい？"}
+{"id": "q24", "question": "重複を防ぐためのヘッダーを付けて送り直しているのに、障害から復旧したあと溜まっていた分をまとめて送ったら注文が二重にできた。送り直したのは前日に失敗したリクエスト。"}
+{"id": "q25", "question": "注文作成が入力チェックで失敗して DB には何も残っていないのに、配車サービス側には『注文ができた』という通知が届いて処理が走っていた。なぜ？"}
+{"id": "q26", "question": "配車計算のワーカー Pod が、計算を 1 回こなすごとに使用メモリが数百 MB ずつ増え、十数回目で強制終了される。Python 側のメモリ計測ではほとんど増えていない。"}
+{"id": "q27", "question": "注文一覧の画面が重い。発行された SQL を見ると、注文 100 件に対して荷主を 1 件ずつ取りに行くクエリが 100 本出ていた。まとめて取るにはどう書く？"}
+{"id": "q28", "question": "1 件の処理に 40 秒以上かかるメッセージを扱っていると、同じメッセージが別の Pod でも処理されて二重になる。まだ処理中だと知らせる方法は？"}
+{"id": "q29", "question": "何度やっても処理に失敗して隔離されたメッセージを、原因を直したあとで処理し直させたい。同じトピックを読んでいるほかのサービスに二重に届かないようにするには？"}
+{"id": "q30", "question": "ある運送会社に送る住所に『髙』のような漢字が入ると、送信が拒否されたり、伝票に『?』が印字されたりする。"}
+{"id": "q31", "question": "日本時間で月初の朝 8 時ごろに配達が終わった荷物が、前月分の請求に入ってしまっている。集計の期間の区切り方がおかしい？"}
+{"id": "q32", "question": "請求書 PDF に印字される発行日時が、手元の Mac では正しいのに、ステージングのコンテナで作ると 9 時間早く出る。"}
+{"id": "q33", "question": "vitest で現在時刻を止めているのに、DB に入れたレコードの作成日時だけ実行した日の時刻になり、スナップショットが毎日落ちる。"}
+{"id": "q34", "question": "運送会社 API への呼び出しが日中ぽつぽつと応答なしのまま切れたり、接続がリセットされたりする。調べると、しばらく通信が空いた直後の最初の呼び出しばかり失敗している。"}
+{"id": "q35", "question": "運送会社連携のサービスが 1 日に何度か数秒間まるごと固まり、生存確認に失敗して再起動される。その間は関係ない運送会社への通信まで止まる。"}
+{"id": "q36", "question": "ある運送会社経由の荷物だけ、管理画面の配達完了時刻が実際より 9 時間先の未来になっている。"}
+{"id": "q37", "question": "購読側のサービスを数時間止めてメンテしたら、その間に作られた注文の一部が再開後も処理されない。エラーも出ておらず、未処理の件数も 0 と表示される。"}
+{"id": "q38", "question": "注文取得 API の応答は普段 20ms 程度なのに、遅い方の 1% だけ 400ms を超える。CPU プロファイルでは、応答を文字列にする処理と GC が大半を占めている。"}
+{"id": "q39", "question": "月初に走る請求のまとめ処理が前月より何倍も遅くなり、途中でメモリ不足で強制終了された。大口の荷主で特にひどい。"}
+{"id": "q40", "question": "手元の開発環境で新機能の切り替えを ON にしたつもりなのに、コード上の判定がずっと false のまま変わらない。"}
+{"id": "q41", "question": "hb-api（TypeScript）のリクエストに料金のフィールドを追加する。JSON での型や単位、フィールド名の付け方に決まりはある？ 円の小数で持っていい？"}
+{"id": "q42", "question": "kura のモデル定義に金額の列を追加したい。PostgreSQL の numeric を使えばいい？"}
+{"id": "q43", "question": "Go の ledger で消費税額を計算するコードを書く。税率の持ち方、割り算、端数の扱いはどう書くのが決まり？ float64 で計算して丸めてもいい？"}
+{"id": "q44", "question": "新しいリソース種別を API に追加する。ID の形式や接頭辞のルールは？"}
+{"id": "q45", "question": "新しいサービスのログ出力を書いている。どんなフィールドを必ず入れる？ traceId のようなキャメルケースの名前でもいい？"}
+{"id": "q46", "question": "ID の接頭辞と、その後ろの 26 文字の部分は、大文字・小文字のどちらにそろえるのが正しい形？ 比較やフラグ判定に渡す前に何かすべき？"}
+{"id": "q47", "question": "使わなくなった列を消すマイグレーションと、NOT NULL の列を追加するマイグレーションを書きたい。社内で決まった手順はある？"}
+{"id": "q48", "question": "新機能を段階公開するための切り替えスイッチを新しく作る。名前はどう付ければいい？ ハイフン区切りやキャメルケースでもいい？"}
+{"id": "q49", "question": "注文 ID の並び順を作成順とみなしてページングしたい。ID で並べれば厳密に作成順になる？"}
+{"id": "q50", "question": "テストを書くときの時刻・ID・機能フラグ・金額の扱いに決まりはある？"}
+{"id": "q51", "question": "社内メモには『冪等キーが処理中のときは HB-1013 が返り、ロックは 60 秒で外れる』とあるが、今の hb-api のログには HB-1042 が出ている。処理中ロックが何秒で切れる前提でリトライを設計すればいい？"}
+{"id": "q52", "question": "古い連携先のログに `\"code\":1024` と status 429 が出ている。冪等キーの本文違いとして調べればいい？"}
+{"id": "q53", "question": "v1 から v2 へ移行した荷主の運賃が、管理画面で 100 倍に見える。v1 と v2 で金額の持ち方はどう違い、荷主の送信値と表示側のどちらを疑うべき？"}
+{"id": "q54", "question": "2024-09 期間の請求書を今再計算したら、税額が切り捨てで出た。今は銀行丸めのはずなのでバグ？"}
+{"id": "q55", "question": "締め手順書に『請求書の合計と明細合計の 1 銭差は調整スクリプトで埋める』とある。2024-10 分の締めでも流すべき？"}
+{"id": "q56", "question": "古い runbook に従って、ある荷主だけ銀行丸めを先に適用しようと Hata で ledger-bankers-rounding フラグを探したが見つからない。ローカルの上書きファイルに書いても効かない。"}
+{"id": "q57", "question": "オンコールで ledger から HB-3007 が出ている。HB-3008 のときの調整行を入れる手順で直る？"}
+{"id": "q58", "question": "dispatcher で order not found（HB-2101）が出る。以前はトランザクション内での発行が原因だったと聞いたが、今は outbox 経由にしてある。夕方のピーク時に集中している。"}
+{"id": "q59", "question": "Tsunagu で HB-6001（プール枯渇）が出た。以前の hb-api の件と同じ接続の返し忘れを疑ったが、リーク検出の警告は出ておらず、pg_stat_activity には idle in transaction の接続が並んでいる。"}
+{"id": "q60", "question": "荷主から一括作成 API で 429 が多いので上限を上げてほしいと依頼された。HB_API_RATE_LIMIT_RPM と HB_API_TENANT_RATE_LIMIT_RPM のどちらを上げればいい？"}
+{"id": "q61", "question": "kura を 3.5 に上げたらテストで `UkifuneError: HB-5010 direct publish inside kura transaction is not allowed` が出るようになった。メッセージが DLQ に移されたということ？"}
+{"id": "q62", "question": "dispatcher のログに HB-2031 が出ている。古い wiki では『指定時間に間に合わない』エラーと説明されていたので時間窓を広げたが消えない。今の HB-2031 は何を意味する？"}
+{"id": "q63", "question": "重複送信を防ぐキーの結果を何時間保持しているのか、どの設定で決まっているのか知りたい。"}
+{"id": "q64", "question": "一覧 API で 1 ページに取れる最大件数と、次のページを取るためのトークンが何分有効なのかを知りたい。"}
+{"id": "q65", "question": "配車の最適化 1 回あたりの探索時間の上限や、1 回に入れる訪問先の数の上限を変えたい。設定名と既定値は？"}
+{"id": "q66", "question": "運送会社 API の 1 回の待ち時間とリトライ回数の既定値を知りたい。SOAP の会社だけ遅いので個別に延ばせる？"}
+{"id": "q67", "question": "メッセージの最大配信回数を設定したい。古い設定名 UKIFUNE_MAX_RETRIES を使っているサービスがあり、値の意味の違いと、両方設定したときにどちらが効くのかも知りたい。"}
+{"id": "q68", "question": "hb-api の Pod あたりの DB 最大接続数と、接続取得の待ち時間上限、トランザクションの制限時間の既定値は？"}
+{"id": "q69", "question": "請求締めでロックが取れなかったとき、何分おきに何回再試行するのか。ロックを持ち続けられる上限時間はいくつか。"}
+{"id": "q70", "question": "機能切り替えの管理サーバーに繋がらないとき、SDK はどう振る舞う？ 定義の再取得間隔と、古すぎるとアラートになる閾値の設定名は？"}
