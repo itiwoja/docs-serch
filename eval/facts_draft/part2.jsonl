@@ -1,0 +1,18 @@
+{"id": "q02", "facts": ["retryOptimistic", "ビジネスロジックを再適用", "findOne からやり直す"], "why": ["HB-6010 用の正しい API（kura は自動リトライしない）", "楽観ロック競合は同じ処理の再実行でなく最新を読んで再適用が対処の核心", "fn 内で毎回読み直さないと古い version のまま失敗し続ける"]}
+{"id": "q06", "facts": ["ukifune/groups.yaml", "ukifune-provision", "プロビジョニングを先にデプロイ"], "why": ["新トピック購読時に追記すべきファイル", "コンシューマーグループを作るマイグレーションジョブ名", "グループ作成を購読より先に出すというデプロイ順の対処"]}
+{"id": "q10", "facts": ["--allow-negative", "経理の手動承認"], "why": ["負の請求額を通すためのフラグ", "フラグ使用には経理の承認が必要という運用条件"]}
+{"id": "q14", "facts": ["HB-5025", "schema_version mismatch", "payload.assignments"], "why": ["真因を示すコード（TypeError は症状）。ログにしか無い", "スキーマ版の不一致（expected=1 got=2）が原因", "payload.assignment が assignments に改名されたことが undefined の理由"]}
+{"id": "q18", "facts": ["DROP INDEX CONCURRENTLY", "INVALID のまま残って", "hb-api batch job"], "why": ["再実行前に必要な手順", "そのまま再実行してはいけない理由（INVALID インデックスが残る）", "ロックを握っていた相手（長時間バッチ）。要確認: 対処として必須かは判断が分かれる"]}
+{"id": "q22", "facts": ["Claim check", "ID のリストだけ", "500 件ごとにチャンク分割"], "why": ["採用した解決パターン名", "メッセージには ID だけ入れ本体は DB から引く", "ID だけでも 64KiB を超えうるため分割が必要"]}
+{"id": "q26", "facts": ["lru_cache", "RoutingModel", "C++ 側", "maxtasksperchild=50"], "why": ["参照を保持し続けていた原因のキャッシュ", "キャッシュに入れてはいけない OR-Tools のモデル", "Python 計測で増えない理由（C++ 側のメモリ）", "保険としての worker 定期再作成の設定"]}
+{"id": "q30", "facts": ["西海運輸", "JIS X 0208", "iconv-lite", "置換テーブル"], "why": ["該当する運送会社の特定", "受け付ける文字範囲（CP932 拡張は不可）が原因", "変換不能文字を ? にして黙って通す原因の部品", "エンコード前に置換する対処"]}
+{"id": "q34", "facts": ["idle timeout が 60 秒", "keepAliveTimeout", "50_000", "キャリアごとに Agent を分けて"], "why": ["相手 LB 側の切断時間が原因の片方", "Tsunagu 側の設定キー（120_000 に伸ばしていた）", "相手より短くする具体値。要確認: 数値単独で汎用的", "全キャリア共通設定をやめる対処"]}
+{"id": "q38", "facts": ["fast-json-stringify", "TypeBox で response schema", "toPlain()", "黙って落ちる"], "why": ["schema があると使われる高速シリアライザ", "response schema 定義が対処の核心", "kura エンティティの内部プロパティ走査を避ける", "schema に無いフィールドが消える注意点"]}
+{"id": "q42", "facts": ["sen()", "bigint", "KURA-L003"], "why": ["金額カラムに使う型（numeric ではない）", "対応する PostgreSQL / TS の型", "numeric を使うと kura lint で出るエラー"]}
+{"id": "q46", "facts": ["接頭辞は小文字", "ULID 部分は大文字", "normalizeId", "@hakobune/ids"], "why": ["正規形（接頭辞）", "正規形（ULID 部分）", "フラグ判定前に通す正規化関数", "normalizeId のあるパッケージ"]}
+{"id": "q50", "facts": ["freezeTime", "testUlid", "fake で明示的に設定", "端数が出るケース"], "why": ["時刻は固定時計を使う", "ID は決定的な値を使う", "Hata フラグは fake で明示設定（未定義は失敗）", "金額テストで必須のケース"]}
+{"id": "q54", "facts": ["締め期間の開始日で判定", "切り捨てのまま", "LEDGER_ROUNDING_EFFECTIVE_FROM"], "why": ["適用判定の基準（再計算日ではない）", "2024-09 以前は再計算しても切り捨てなのでバグではない", "切替期間を決める設定キー"]}
+{"id": "q58", "facts": ["リードレプリカ", "replica lag", "use_primary=True", "retry_after=2s"], "why": ["今回の原因（読み取り先の変更）", "ピーク時に遅延が伸びたのが直接原因", "受けた直後の読み取りをプライマリに戻す対処", "HB-2101 時に即 DLQ でなく遅延リトライする対処"]}
+{"id": "q62", "facts": ["ジオコーディング", "住所に座標がない", "Michishirube"], "why": ["現在の HB-2031 の意味（時間窓とは無関係）", "発生条件", "ジオコーディングを行う経路サービス"]}
+{"id": "q66", "facts": ["TSUNAGU_CARRIER_TIMEOUT_MS", "TSUNAGU_RETRY_MAX", "TSUNAGU_SAIKAI_TIMEOUT_MS", "8000"], "why": ["1 回の待ち時間の設定キー", "リトライ回数の設定キー（既定 4）", "SOAP の西海運輸だけ延ばす個別キー（20000）", "待ち時間の既定値。要確認: 短い数値で値 4・20000 は判定対象外"]}
+{"id": "q70", "facts": ["最後に取得した定義", "コード側の既定値", "HATA_REFRESH_SEC", "HATA_MAX_STALENESS_SEC"], "why": ["接続不可時の振る舞い（キャッシュ定義を使い続ける）", "一度も取得できていない時のフォールバック", "再取得間隔の設定名", "アラート閾値の設定名（取り違え注意）"]}

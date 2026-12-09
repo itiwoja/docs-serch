@@ -1,0 +1,18 @@
+{"id": "q01", "facts": [["本文のハッシュ", "different payload"], "requested_at", "同じ冪等キー"], "why": ["待っても通らない理由＝保存済みと本文が違うことが原因", "再送のたびに入れ直すタイムスタンプが典型原因で、直す対象", "同じキーで本文を変えずに再送するのが正しい送り方"]}
+{"id": "q05", "facts": ["DISPATCHER_SOLVER_MEMORY_LIMIT_MB", "子プロセス", "訪問先の上限を半分", "1 回だけ再試行"], "why": ["HB-2052 の閾値は Pod 上限ではなくこの設定キー", "制限は子プロセス単位で効くので Pod 上限を上げても解決しない", "自動再試行の内容（訪問先を半分にする）", "自動再試行は 1 回だけ"]}
+{"id": "q09", "facts": ["X-Hb-Tenant", "tenant header missing"], "why": ["足りないのはこのヘッダー（答えの核心）", "HB-1009 の意味＝テナントヘッダー欠落であることの裏付け"]}
+{"id": "q13", "facts": ["適用済みマイグレーションのファイルが変更されています", "PR #4821", "sync wave -2 failed", "適用済みファイルを戻す"], "why": ["原因＝適用済みファイルの書き換えでチェックサムが変わった", "どの変更が原因か（コメントだけ修正した PR）", "アプリが出ない理由＝migrate の wave 失敗で wave 0 が始まらない", "対処（error-codes.md の表。正解チャンクのログには無い）"]}
+{"id": "q17", "facts": ["long transaction detected", "period 92 days", "no index hit"], "why": ["接続を握り続けている犯人は長時間トランザクション", "92 日分の期間指定クエリが原因", "インデックスが効いていないことが長時間化の理由"]}
+{"id": "q21", "facts": ["&page=2", "v1 style", "v2 はカーソル方式"], "why": ["クライアントがカーソル URL に page を付け足したのが署名不一致の原因", "v1 のページ番号方式を持ち込んだこと", "正しい対処＝next_cursor をそのまま使うカーソル方式に従う"]}
+{"id": "q25", "facts": [["publish を呼んだ瞬間に確定", "トランザクション境界は DB のみ"], "ukifune.outbox(tx)", "hb-outbox-relay"], "why": ["原因＝Ukifune への publish はロールバックで取り消せない", "正しい対処に使う API", "コミット後に relay が流す仕組みであること"]}
+{"id": "q29", "facts": ["ukifune-cli dlq replay", "--group", ["uf:<topic>.replay.<group>", "指定したグループにだけ届く"]], "why": ["再投入に使うコマンド", "対象グループの指定が必須", "他グループに二重配信されない理由（再投入用ストリーム）"]}
+{"id": "q33", "facts": ["DEFAULT now()", "fixedClock", "kura v3.2", "timezone required"], "why": ["原因＝created_at は DB 側の now() で入りフェイクタイマーが効かない", "対処に使う API（clock に渡す）", "KuraClock 注入が使える前提バージョン", "タイムゾーンなし文字列だと HB-6050 で落ちる注意点"]}
+{"id": "q37", "facts": [["maxLen: 100000", "MAXLEN ~"], "読み取り位置を考慮しない", "outbox republish", "minIdRetention: 72h"], "why": ["原因＝件数ベースのトリム設定", "未読でもトリムされる理由", "消えた注文の再投入手段", "再発防止の設定（時間ベースのトリム）"]}
+{"id": "q41", "facts": [["整数の「銭」単位", "minor units"], "_sen", "Number.isSafeInteger", "float は禁止"], "why": ["単位と型の規則（円の小数は不可）", "フィールド名の接尾辞の規則", "TypeScript での整数検査の方法", "内部でも float を使わない規則"]}
+{"id": "q45", "facts": ["スネークケース", "trace_id", "span_id", "svc"], "why": ["キャメルケース不可の規則", "必須フィールド名（traceId ではない）", "必須フィールド名", "サービス名のフィールド名（service ではない）。要確認: 3 文字で短く svc_ トークン等にも誤一致しうる"]}
+{"id": "q49", "facts": ["同じミリ秒の中では順序がランダム", "時計が数 ms ずれ", "ソートキーもカーソルも", ["monotonic: true", "monotonic モード"]], "why": ["厳密な作成順にならない根本理由", "Pod 間の時計ずれで順序がずれる", "対処＝ソートキーとカーソルを id に統一", "同一 Pod 内の順序を保つ生成器の設定"]}
+{"id": "q53", "facts": ["÷100 を忘れていた", "hb-console", "formatMinor", "小数文字列"], "why": ["真因＝表示側の単位変換漏れ（荷主の送信値は正しい）", "疑うべきは管理画面側", "表示の正しい直し方", "v1 は円の小数文字列、v2 は銭の整数という違い"]}
+{"id": "q57", "facts": ["rounding mode mismatch", "ledgerctl invoice rebuild", ["下書き（DRAFT）のみ", "DRAFT"], "赤伝"], "why": ["HB-3007 は丸めモード不一致で HB-3008（合計差）とは別物", "正しい対処＝下書きの作り直し", "rebuild できるのは下書きだけ", "確定済みは赤伝で対応"]}
+{"id": "q61", "facts": [["実行時に検出して例外", "実行時ガード"], "ukifune.outbox(tx).publish", "引数で渡す", "allowInTransaction"], "why": ["DLQ ではなく publish 時の実行時ガードによる例外であること", "正しい対処の API", "サービス関数に tx を渡す必要がある", "一時回避のオプション（2024-12 末削除予定）"]}
+{"id": "q65", "facts": ["DISPATCHER_SOLVER_TIMEOUT_SEC", "DISPATCHER_SOLVER_MAX_STOPS", "| 45 |", "| 400 |"], "why": ["探索時間上限の設定名", "訪問先上限の設定名", "探索時間の既定値（表のセル表記で照合）", "訪問先上限の既定値。要確認: 数値単独だと誤一致するため表セル形式にしたが、整形の違う返答では落ちうる"]}
+{"id": "q69", "facts": ["5 分後に再試行", ["LEDGER_CLOSE_LOCK_RETRIES=6", "最大 6 回"], "LEDGER_CLOSE_LOCK_TTL_SEC", "既定 900"], "why": ["再試行の間隔", "再試行回数", "保持上限の設定キー", "保持上限の既定値（秒）"]}

@@ -1,0 +1,17 @@
+{"id": "q03", "facts": ["締めロック", "締め処理中", "時間をおいて再試行"], "why": ["原因は ledger の締めロック保持中であること", "締め処理中に呼んだのが 423 の条件", "対処は時間をおいて再試行（宛名修正自体は再発行で正しい）"]}
+{"id": "q07", "facts": [["rawBody", "生の本文"], "再シリアライズ", "HMAC-SHA256", "TSUNAGU_YAMANEKO_WEBHOOK_SECRET_PREV"], "why": ["原因：パース済み本文ではなく生の本文で検証する必要", "再シリアライズして検証すると失敗する（疑うべき点）", "署名の計算方式（本文の HMAC-SHA256 を Base64）", "鍵ローテーション中は旧鍵でも検証する設定キー"]}
+{"id": "q11", "facts": ["hb-blob", "blob_ref", "経路ジオメトリ"], "why": ["上限を上げずに大きなデータを置く先", "参照を渡すフィールド名（正しい対処）", "何を外に出すか（ペイロード肥大の中身）"]}
+{"id": "q15", "facts": ["HB-5014", "reclaimed after ack timeout", "delivery_count"], "why": ["メッセージのその後を示すコード", "ack タイムアウト後に別 Pod が再取得したという事実", "再配信（2 回目）であることを示すフィールド。要確認: 値 2 はログの JSON 表記でしか出ないためキー名のみにした"]}
+{"id": "q19", "facts": ["Shift_JIS への変換に失敗", "charmap.ts", "代替文字の定義がありません", "permanent error"], "why": ["失敗の原因（U+20BB7 が Shift_JIS に無い）", "直す場所（代替文字の置換表）", "charmap.ts に定義が無いことが根本原因", "再送されず DLQ に入った理由（恒久エラー扱い）"]}
+{"id": "q23", "facts": ["X-Hb-Idempotency-Key", "UUID か ULID", "8〜128 文字"], "why": ["付けるべきヘッダー名", "クライアントが生成するキーの種類", "キーの形式制約"]}
+{"id": "q27", "facts": ["include: { shipper", "WHERE id IN", "strategy: 'batch'"], "why": ["kura の include で荷主をまとめて取る書き方", "include が IN 句の 2 本目のクエリで解決されること", "一覧では join ではなく batch 推奨（既定）"]}
+{"id": "q31", "facts": ["UTC で保存", "UTC の月", "JST で計算してから UTC に変換", "Asia/Tokyo"], "why": ["delivered_at が UTC 保存であること（原因の前提）", "UTC の月で区切っていたのが原因", "正しい対処：境界を JST で計算して UTC に変換", "使うタイムゾーン名（Go/SQL 両方の実装で必要）"]}
+{"id": "q35", "facts": ["xml2js", "/tracking/bulk", "saxes", "tsunagu-saikai-poller"], "why": ["原因：xml2js による巨大 XML の同期パース", "原因となった西海運輸の一括追跡照会エンドポイント", "対処：ストリーミングパーサへの変更", "対処：一括追跡を専用 worker に分離"]}
+{"id": "q39", "facts": ["[]Charge", "単体しかなく", ["(shipper_id, delivered_at)", "idx_charges_shipper_delivered"], "ストリームで回して"], "why": ["原因1：全件をスライスに読み込んでいた（OOM）", "原因2：インデックスが delivered_at 単体のみ", "対処：複合インデックスの追加", "対処：pgx Rows をストリームで処理して小計だけ保持"]}
+{"id": "q43", "facts": ["RateBP", ["money.DivRound", "DivRoundHalfEven"], "演算子を金額に使わない", "float 禁止"], "why": ["税率の持ち方（ベーシスポイント）", "割り算・丸めに使う関数", "/ 演算子を金額に使わない規約", "float64 で計算してよいかへの答え（禁止）"]}
+{"id": "q47", "facts": ["コードから参照を外して", "次のリリース", "既定値付きで追加 → バックフィル → 制約付与", "lock_timeout"], "why": ["列削除の 1 段目", "DROP COLUMN は次のリリースで行う（2 段階）", "NOT NULL 列追加の 3 段階手順", "ロック待ちの固定設定（5s）"]}
+{"id": "q51", "facts": ["開始から 30 秒", "HB_API_IDEMPOTENCY_LOCK_SEC=30", "Retry-After: 2"], "why": ["ロックは 60 秒ではなく 30 秒で切れる", "その設定キーと値", "リトライ間隔の目安として返るヘッダー"]}
+{"id": "q55", "facts": ["ledger-adjust を削除", "銀行丸め", "必ず一致", "請求期間開始日"], "why": ["2024-10 以降は手順から削除済み＝流さない", "2024-10 から端数処理が銀行丸めに変わった", "ヘッダ合計と明細合計が設計上必ず一致する理由", "判定基準は請求期間開始日（発行日ではない）"]}
+{"id": "q59", "facts": ["トランザクション内で外部 API", "トランザクションの外に出す", "idleInTransactionTimeoutMs"], "why": ["原因：トランザクション中に外部 API を呼んで接続を長時間保持", "対処：外部呼び出しをトランザクション外へ", "あわせて設定する kura のオプション"]}
+{"id": "q63", "facts": ["24 時間", "HB_API_IDEMPOTENCY_TTL_SEC=86400"], "why": ["保持時間", "それを決める設定キーと値"]}
+{"id": "q67", "facts": ["最初の配信を含む最大配信回数", "最初の配信を含まない", "+1 して読み替え", ["`UKIFUNE_MAX_DELIVERIES` が優先", "UKIFUNE_MAX_DELIVERIES=5 wins"]], "why": ["新名 UKIFUNE_MAX_DELIVERIES の意味", "旧名 UKIFUNE_MAX_RETRIES の意味の違い", "旧名の読み替え方", "両方設定時の優先"]}
