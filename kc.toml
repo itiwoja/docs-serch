@@ -17,8 +17,11 @@ corpus = "corpus"
 default_mode = "hybrid"   # --mode を省いたとき・MCP サーバーが使う検索方式
 limit = 5                 # 返す件数（-k の既定）
 candidates = 50           # 1 本のクエリ・1 つの取り出し方から取る候補の数
-rrf_k = 60                # RRF の k（小さいほど上位を重く見る）
-max_chars = 1500          # 表示する本文の長さ
+rrf_k = 10                # RRF の k（小さいほど上位を重く見る）。60 だと「片方の索引だけで 1 位」が「両方で中位」に負ける
+max_chars = 1500          # 表示する本文の長さ（切ると実装に要る事実が落ちる。10 件内のチャンクはほぼ収まる長さ）
+# 返す形。no_symptom はナレッジの症状の節と date/author を落とす。raw より 5 件で 14% 少なく、事実のそろい方（F@5）は同じ
+# （domain/presentation.py。比べるときは --set search.layout=raw など）
+layout = "no_symptom"
 
 [mecab]
 tagger = "unidic"   # unidic（fugashi.Tagger。unidic-lite など）/ generic（fugashi.GenericTagger。ipadic など。品詞は素性の 1 番目）
@@ -93,10 +96,11 @@ retrievers = [{ index = "mecab", query = "tokens", tokenizer = "plain" }]
 [modes.mecab_guard]
 retrievers = [{ index = "mecab_guard", query = "tokens", tokenizer = "guard" }]
 
+# trigram は長い文のクエリで外れやすいので、重みを半分にする（rrf_k=10 と合わせて、奇数・偶数の問いの両方で改善を確かめた）
 [modes.hybrid]
 retrievers = [
   { index = "mecab_guard", query = "tokens", tokenizer = "guard" },
-  { index = "trigram", query = "trigram", tokenizer = "guard" },
+  { index = "trigram", query = "trigram", tokenizer = "guard", weight = 0.5 },
 ]
 
 [modes.grep]
