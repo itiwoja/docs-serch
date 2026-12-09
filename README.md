@@ -50,4 +50,23 @@ $KC --config configs/experiment.toml eval --ingest --modes hybrid,hybrid_porter,
 - **索引**：既定は unicode61・trigram・mecab・mecab_guard の 4 つ（`kc.toml` の `indexes`）。同じチャンクを形を変えて入れる
 - **検索方式**：どの索引をどう組み合わせるか。複数のクエリ・複数の索引の結果は RRF で合算する
 
+## 評価の指標
+
+`eval` は順位の精度（R@k・MRR）と、LLM が読む量（推定トークン）を出す。読む量は MCP が返すのと同じ形（`Presenter.render`。`search.layout` で並べ替え、`search.max_chars` で切る）で数える。
+
+- **tok@k**：既定の件数（`search.limit`）を返したときの量
+- **→gold**：上から読んで最初の正解を読み終えるまでの量。10 件以内に無ければ 10 件分を全部読んだ量
+- **R@予算**（`--budgets 500,1000,2000`）：その量まで読んで正解に届く問いの割合
+
+正解は、切った後の本文に anchor が残っているものだけを数える。ただし anchor は正解のチャンクを見分けるための文字列で、答えそのものではない。max_chars を小さくすると「正解に届いた」が甘く出る。
+
+問いに `facts`（答えて実装するのに欠かせない文字列。配列は別案）があれば、返した文章にそれがそろうかも測る。返し方（切り方・件数・並べ方）の良し悪しは、anchor よりこちらで決める。
+
+- **F@k**：既定の件数で事実が全部そろう問いの割合。**cov@k** はそろう事実の割合
+- **→facts** / **F@予算**：全部そろうまでに読む量と、その量まででそろう割合
+
+facts の正本は `eval/facts_draft/*.jsonl`（理由 `why` 付き）。直したら `.venv/bin/python eval/merge_facts.py --apply` で検査して `queries.jsonl` に取り込む（確認用の `eval/facts_review.md` も書き直す）。
+
+設定を決めるときは、問いを奇数と偶数に分けて、両方で同じ向きに効くことを確かめる。70 問しかないので、1 問で R@k が 1.4pt 動く。
+
 既にある部品の組み合わせでよければ `kc.toml` の `modes` に足すだけでよい。新しい並べ方を作るときは、`domain/retrieval.py` に Retriever を書き、`config.py` の `RetrieverSettings` と `bootstrap.py` の `retriever()` で設定から選べるようにする。

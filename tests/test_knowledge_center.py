@@ -9,12 +9,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from knowledge_center.application.evaluation import EvalCase, GoldAnswer
 from knowledge_center.bootstrap import build_app
 from knowledge_center.config import ConfigError, load_config
 from knowledge_center.domain.analysis import JapaneseTokenizer, Morpheme, TrigramTerms
 from knowledge_center.domain.chunking import chunk_document
 from knowledge_center.domain.model import DocumentFormat, DocumentType, SearchQuery, SourceDocument
 from knowledge_center.domain.retrieval import reciprocal_rank_fusion
+from knowledge_center.domain.presentation import Presenter, shape
+from knowledge_center.domain.text import estimate_tokens
 
 PKG = Path(__file__).resolve().parent.parent / "knowledge_center"
 
@@ -111,6 +114,74 @@ class SearchUseCaseTest(unittest.TestCase):
 
     def test_index_is_fresh_after_ingest(self):
         self.assertIsNone(self.app.index_warning())
+
+
+class TokenMetricTest(unittest.TestCase):
+    def test_estimate_tokens(self):
+        self.assertEqual(estimate_tokens("abcd"), 1)
+        self.assertEqual(estimate_tokens("abcde"), 2)
+        self.assertEqual(estimate_tokens("冪等キー"), 4)
+
+    def test_tokens_to_gold_and_budget(self):
+        app = memory_app()
+        case = EvalCase("t", "q", (GoldAnswer("k/b.md", "keepalive"),), ("ECONNRESET keepalive",))
+        res = app.evaluate.run_case(case, "llm", "hybrid")
+        self.assertEqual(res.first_visible, 1)
+        self.assertEqual(res.tokens_to_gold(), res.hit_tokens[0])
+        app.evaluate.budgets = (1, 10_000)
+        s = app.evaluate.execute([case], ["hybrid"], ["llm"])[("llm", "hybrid")]
+        self.assertEqual(s.by_budget, {1: 0.0, 10_000: 1.0})
+
+    def test_facts_coverage(self):
+        app = memory_app()
+        case = EvalCase.from_dict({"id": "t", "question": "q", "llm_queries": ["ECONNRESET keepalive"],
+                                   "gold": [{"path": "k/b.md"}],
+                                   "facts": ["KEEPALIVE を", ["無い言葉", "見直す"], "無い言葉"]})
+        res = app.evaluate.run_case(case, "llm", "hybrid")
+        self.assertEqual(res.facts_seen, (1, 1, 0))
+        self.assertIsNone(res.facts_complete)
+        s = app.evaluate.execute([case], ["hybrid"], ["llm"])[("llm", "hybrid")]
+        self.assertEqual((s.fact_cases, s.f_k, round(s.cov_k, 3)), (1, 0.0, 0.667))
+
+    def test_anchor_cut_off_by_max_chars_is_not_visible(self):
+        app = memory_app("search.max_chars=3")
+        hit = app.search.execute(SearchQuery(("ECONNRESET",), "hybrid", 1))[0]
+        self.assertTrue(GoldAnswer("k/b.md", "keepalive").matches(hit.chunk))
+        rendered = app.evaluate.presenter.render(hit)
+        self.assertFalse(GoldAnswer("k/b.md", "keepalive").visible_in(hit.chunk, rendered))
+
+
+KNOWLEDGE = ("---\ntitle: T\ntags: [a]\ndate: 2024-01-01\nauthor: X\n---\n"
+             "## 症状\nとても長い症状の説明\n## 原因\nC\n## 解決\nS\n## メモ\nM")
+
+
+class PresentationTest(unittest.TestCase):
+    def setUp(self):
+        self.chunk = list(chunk_document(doc("k.md", "knowledge", KNOWLEDGE)))[0]
+
+    def test_raw_keeps_body(self):
+        self.assertEqual(shape(self.chunk, "raw"), self.chunk.body)
+
+    def test_lean_drops_meta_keeps_tags(self):
+        out = shape(self.chunk, "lean")
+        self.assertNotIn("author", out)
+        self.assertNotIn("date", out)
+        self.assertIn("tags: [a]", out)
+
+    def test_solution_first_order(self):
+        out = shape(self.chunk, "solution_first")
+        heads = [ln for ln in out.splitlines() if ln.startswith("## ")]
+        self.assertEqual(heads, ["## 解決", "## 原因", "## メモ", "## 症状"])
+
+    def test_symptom_brief_and_no_symptom(self):
+        self.assertIn("とて…", shape(self.chunk, "symptom_brief", 2))
+        self.assertNotIn("症状", shape(self.chunk, "no_symptom"))
+
+    def test_specs_untouched_and_bad_layout(self):
+        spec = list(chunk_document(doc("s.md", "specs", "# X\n## A\ndate: 1")))[0]
+        self.assertEqual(shape(spec, "no_symptom"), spec.body)
+        with self.assertRaises(ValueError):
+            Presenter(layout="nope")
 
 
 class ConfigTest(unittest.TestCase):

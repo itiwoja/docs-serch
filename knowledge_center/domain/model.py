@@ -93,6 +93,6 @@ class SearchHit:
     rank: int
     chunk: Chunk = field(repr=False)
 
-    def excerpt(self, max_chars: int) -> str:
-        body = self.chunk.body
-        return body if len(body) <= max_chars else body[:max_chars] + "…"
+
+
+HIT_SEPARATOR = "\n\n"

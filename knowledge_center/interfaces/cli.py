@@ -3,7 +3,7 @@
   python -m knowledge_center [--config kc.toml] [--set キー=値 ...] <コマンド>
   python -m knowledge_center ingest [corpus_dir]
   python -m knowledge_center search "キーワード1 キーワード2" [--q "言い換え"] [--mode hybrid] [-k 5] [--json]
-  python -m knowledge_center eval [--file eval/queries.jsonl] [--modes hybrid,grep] [--styles question,llm] [--misses] [--ingest]
+  python -m knowledge_center eval [--file eval/queries.jsonl] [--modes hybrid,grep] [--styles question,llm] [--misses] [--ingest] [--budgets 500,1000,2000]
   python -m knowledge_center config      # 最終的な設定（ファイル + --set）を JSON で出す
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ def cmd_ingest(app, args):
 def cmd_search(app, args):
     warn_if_stale(app)
     keywords = ([args.query] if args.query else []) + args.q
-    max_chars = app.config.search.max_chars
+    p = app.config.search.presenter()
     try:
         hits = app.search.execute(SearchQuery(tuple(keywords), args.mode, args.k or app.config.search.limit))
     except ValueError as e:
@@ -43,10 +43,10 @@ def cmd_search(app, args):
     if args.json:
         print(json.dumps([{"id": h.chunk.id, "type": str(h.chunk.type), "path": h.chunk.path,
                            "title": h.chunk.title, "heading": h.chunk.heading,
-                           "body": h.excerpt(max_chars)} for h in hits], ensure_ascii=False, indent=1))
+                           "body": p.body(h)} for h in hits], ensure_ascii=False, indent=1))
         return
     for h in hits:
-        print(f"=== [{h.rank}] {h.chunk.path} :: {h.chunk.heading}\n{h.excerpt(max_chars)}\n")
+        print(f"=== {p.render(h)}\n")
 
 
 def cmd_eval(app, args):
@@ -59,12 +59,28 @@ def cmd_eval(app, args):
     unknown = [m for m in modes if m not in app.search.modes]
     if unknown:
         sys.exit(f"検索方式が無い: {', '.join(unknown)}（あるもの: {', '.join(app.search.modes)}）")
+    if args.budgets:
+        app.evaluate.budgets = tuple(int(b) for b in args.budgets.split(","))
     table = app.evaluate.execute(cases, modes, args.styles.split(","))
     w = max(12, *(len(m) for m in modes))
     print(f"{len(cases)} questions  (config: {app.config.source})\n")
     print(f"{'style':9} {'mode':{w}} {'R@1':>6} {'R@5':>6} {'R@10':>6} {'MRR':>6}")
     for (style, mode), s in table.items():
         print(f"{style:9} {mode:{w}} {s.r1:6.3f} {s.r5:6.3f} {s.r10:6.3f} {s.mrr:6.3f}")
+    budgets = app.evaluate.budgets
+    s = app.config.search
+    print(f"\n読む量（推定トークン。layout={s.layout}、max_chars={s.max_chars}、tok@k は k={s.limit}、R@数字 はその量まで読んで正解に届く割合）")
+    print(f"{'style':9} {'mode':{w}} {'tok@k':>6} {'→gold':>6} " + " ".join(f"{'R@' + str(b):>7}" for b in budgets))
+    for (style, mode), sc in table.items():
+        print(f"{style:9} {mode:{w}} {sc.tok_k:6.0f} {sc.tok_gold:6.0f} "
+              + " ".join(f"{sc.by_budget[b]:7.3f}" for b in budgets))
+    nf = next(iter(table.values())).fact_cases
+    if nf:
+        print(f"\n事実（facts のある {nf} 問。F@k は k={s.limit} で全部そろう割合、cov@k はそろう事実の割合、F@数字 はその量まで読んでそろう割合）")
+        print(f"{'style':9} {'mode':{w}} {'F@k':>6} {'cov@k':>6} {'→facts':>7} " + " ".join(f"{'F@' + str(b):>7}" for b in budgets))
+        for (style, mode), sc in table.items():
+            print(f"{style:9} {mode:{w}} {sc.f_k:6.3f} {sc.cov_k:6.3f} {sc.tok_facts:7.0f} "
+                  + " ".join(f"{sc.facts_by_budget[b]:7.3f}" for b in budgets))
     cats = sorted({c for s in table.values() for c in s.by_category})
     print("\nR@5 by category")
     print(f"{'style':9} {'mode':{w}} " + " ".join(f"{c[:12]:>12}" for c in cats))
@@ -76,6 +92,8 @@ def cmd_eval(app, args):
         print()
         for (style, mode), s in table.items():
             print((style, mode), " ".join(s.misses))
+            if s.fact_misses:
+                print((style, mode), "facts:", " ".join(s.fact_misses))
 
 
 def cmd_config(app, args):
@@ -102,6 +120,7 @@ def parser() -> argparse.ArgumentParser:
     e.add_argument("--modes", help="カンマ区切り（既定: 設定の modes 全部）")
     e.add_argument("--styles", default="question,llm")
     e.add_argument("--misses", action="store_true")
+    e.add_argument("--budgets", help="読む量の予算（推定トークン、カンマ区切り。既定: 500,1000,2000）")
     e.add_argument("--ingest", action="store_true", help="評価の前に取り込み直す（--set db=:memory: と組み合わせると DB を汚さない）")
     sub.add_parser("config")
     return ap

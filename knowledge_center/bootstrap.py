@@ -76,4 +76,5 @@ def build_app(db: Path | str | None = None, morph: MorphologicalAnalyzer | None 
     strategies = {m: [WeightedRetriever(retriever(r), r.weight) for r in rs] for m, rs in cfg.modes.items()}
     s = cfg.search
     search = SearchKnowledge(store, strategies, s.default_mode, s.candidates, s.rrf_k)
-    return App(cfg, IngestCorpus(store, store, index, analyzers), search, EvaluateSearch(search, store), store)
+    evaluate = EvaluateSearch(search, limit=s.limit, presenter=s.presenter())
+    return App(cfg, IngestCorpus(store, store, index, analyzers), search, evaluate, store)

@@ -27,3 +27,12 @@ def identifier_parts(ident: str) -> list[str]:
 
 def unique(items: list[str]) -> list[str]:
     return list(dict.fromkeys(items))
+
+
+def estimate_tokens(s: str) -> int:
+    """LLM が読むトークン数の目安。ASCII は 4 文字で 1、それ以外（かな・漢字・記号）は 1 文字で 1 と数える。
+
+    実際のトークナイザーとはずれるが、検索方式どうしの比較（相対値）には足りる。
+    """
+    n_ascii = sum(1 for ch in s if ch < "\x80")
+    return -(-n_ascii // 4) + (len(s) - n_ascii)

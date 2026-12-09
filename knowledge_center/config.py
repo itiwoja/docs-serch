@@ -31,6 +31,12 @@ class SearchSettings:
     candidates: int = 50
     rrf_k: int = 60
     max_chars: int = 1500
+    layout: str = "raw"       # 返す文章の形（domain/presentation.py の LAYOUTS）
+    symptom_chars: int = 120  # layout=symptom_brief で症状を縮める長さ
+
+    def presenter(self):
+        from .domain.presentation import Presenter
+        return Presenter(self.max_chars, self.layout, self.symptom_chars)
 
 
 @dataclass(frozen=True)
@@ -230,7 +236,10 @@ def _check(cfg: Config) -> None:
     s = cfg.search
     if s.default_mode not in cfg.modes:
         errors.append(f"search.default_mode が modes に無い: {s.default_mode}")
-    if min(s.limit, s.candidates, s.rrf_k, s.max_chars) < 1:
+    if min(s.limit, s.candidates, s.rrf_k, s.max_chars, s.symptom_chars) < 1:
         errors.append("search の数値は 1 以上")
+    from .domain.presentation import LAYOUTS
+    if s.layout not in LAYOUTS:
+        errors.append(f"search.layout は {' / '.join(LAYOUTS)}: {s.layout}")
     if errors:
         raise ConfigError("設定の誤り:\n  " + "\n  ".join(errors))
