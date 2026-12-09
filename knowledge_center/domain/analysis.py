@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from enum import StrEnum
 from typing import Protocol
 
 from .text import IDENTIFIER, identifier_parts, normalize, split_keywords, unique
@@ -31,14 +30,17 @@ class JapaneseTokenizer:
 
     guard_identifiers : 識別子（HB-1042 など）を形態素解析に通さず 1 語のまま残す
     identifier_parts  : 守った識別子の部品（x-hb-idempotency-key → idempotency）も足す
+    drop_function_words : drop_pos の品詞と、ひらがな 1 文字の語を捨てる
     """
 
     def __init__(self, morph: MorphologicalAnalyzer, *, guard_identifiers: bool,
-                 identifier_parts: bool = True, drop_function_words: bool = True):
+                 identifier_parts: bool = True, drop_function_words: bool = True,
+                 drop_pos: frozenset[str] | set[str] | tuple[str, ...] = DROP_POS):
         self._morph = morph
         self.guard_identifiers = guard_identifiers
         self.identifier_parts = identifier_parts
         self.drop_function_words = drop_function_words
+        self.drop_pos = frozenset(drop_pos)
 
     def _segments(self, text: str) -> list[tuple[str, bool]]:
         if not self.guard_identifiers:
@@ -63,7 +65,7 @@ class JapaneseTokenizer:
                     out.extend(parts)
                 continue
             for w in self._morph.parse(chunk):
-                if self.drop_function_words and w.pos in DROP_POS:
+                if self.drop_function_words and w.pos in self.drop_pos:
                     continue
                 s = w.surface.strip()
                 if self.drop_function_words and len(s) == 1 and SINGLE_HIRAGANA.match(s):
@@ -75,11 +77,7 @@ class JapaneseTokenizer:
 
 # ---------------------------------------------------------------- 索引側
 
-class IndexName(StrEnum):
-    UNICODE61 = "unicode61"
-    TRIGRAM = "trigram"
-    MECAB = "mecab"
-    MECAB_GUARD = "mecab_guard"
+IndexName = str  # 索引の名前（設定の indexes のキー。例：unicode61・trigram・mecab_guard）
 
 
 class DocumentAnalyzer(Protocol):
@@ -123,12 +121,12 @@ class KeywordTerms:
 class TrigramTerms:
     """trigram は 3 文字未満の語では引けないので、短い語を捨てる。"""
 
-    def __init__(self, tokenizer: JapaneseTokenizer):
-        self._tokenizer = tokenizer
+    def __init__(self, tokenizer: JapaneseTokenizer, min_len: int = 3):
+        self._tokenizer, self._min_len = tokenizer, min_len
 
     def terms(self, query: str) -> list[str]:
         ws = split_keywords(query) + self._tokenizer.tokenize(query)
-        return unique([t for t in ws if len(t) >= 3])
+        return unique([t for t in ws if len(t) >= self._min_len])
 
 
 class TokenTerms:

@@ -1,0 +1,112 @@
+# ナレッジセンターの設定（既定でこのファイルを読む）。
+#
+# 切り替え方
+#   --config 別ファイル.toml        ファイルごと差し替える（extends で元の設定を引き継げる）
+#   --set キー=値                   1 か所だけ上書きする（何度でも。値は TOML として読む）
+#     例: --set search.rrf_k=30  --set 'indexes.trigram.tokenize="trigram remove_diacritics 1"'
+#   python -m knowledge_center config  最終的な設定を表示する
+#   環境変数 KC_CONFIG                  MCP サーバーなど、引数を渡せない入口で使うファイル
+#
+# 索引（indexes）・分かち書き（tokenizers）・mecab を変えたら ingest し直す（違えば検索時に警告が出る）。
+# 検索方式（modes）・search の値は ingest し直さなくてよい。
+
+db = "kc.db"          # このファイルからの相対パス。":memory:" で DB を作らずに試せる（eval --ingest と組み合わせる）
+corpus = "corpus"
+
+[search]
+default_mode = "hybrid"   # --mode を省いたとき・MCP サーバーが使う検索方式
+limit = 5                 # 返す件数（-k の既定）
+candidates = 50           # 1 本のクエリ・1 つの取り出し方から取る候補の数
+rrf_k = 60                # RRF の k（小さいほど上位を重く見る）
+max_chars = 1500          # 表示する本文の長さ
+
+[mecab]
+tagger = "unidic"   # unidic（fugashi.Tagger。unidic-lite など）/ generic（fugashi.GenericTagger。ipadic など。品詞は素性の 1 番目）
+args = ""           # Tagger に渡す引数。辞書の切り替えは "-d /path/to/dic"
+
+# ---------------------------------------------------------------- 分かち書き
+# guard_identifiers   : 識別子（HB-1042 など）を形態素解析に通さず 1 語のまま残す
+# identifier_parts    : 守った識別子の部品（x-hb-idempotency-key → idempotency）も足す
+# drop_function_words : drop_pos の品詞と、ひらがな 1 文字の語を捨てる
+# drop_pos            : 捨てる品詞（品詞の大分類）
+
+[tokenizers.plain]
+guard_identifiers = false
+
+[tokenizers.guard]
+guard_identifiers = true
+
+[tokenizers.guard_whole]
+guard_identifiers = true
+identifier_parts = false
+
+# 全部の分かち書きに共通の既定（各 tokenizers.* で上書きできる）
+[tokenizer_defaults]
+identifier_parts = true
+drop_function_words = true
+drop_pos = ["助詞", "助動詞", "補助記号", "記号", "空白"]
+
+# ---------------------------------------------------------------- 索引（FTS5 の仮想テーブル 1 つ = 1 索引）
+# tokenize     : FTS5 の tokenize= に渡す文字列（unicode61 / trigram / porter unicode61 / ascii など）
+# analyzer     : 索引に入れる前の加工。"normalize"（NFKC と小文字にするだけ）か tokenizers の名前（分かち書きして空白で区切る）
+# title_weight : bm25 で title 列（資料の題と見出し）を本文の何倍重くするか
+
+[indexes.unicode61]
+tokenize = "unicode61"
+analyzer = "normalize"
+title_weight = 3.0
+
+[indexes.trigram]
+tokenize = "trigram"
+analyzer = "normalize"
+title_weight = 3.0
+
+[indexes.mecab]
+tokenize = "unicode61 tokenchars '-_.:/'"
+analyzer = "plain"
+title_weight = 3.0
+
+[indexes.mecab_guard]
+tokenize = "unicode61 tokenchars '-_.:/'"
+analyzer = "guard"
+title_weight = 3.0
+
+# ---------------------------------------------------------------- 検索方式
+# retrievers の 1 つ = 取り出し方 1 つ。複数のクエリ × 複数の取り出し方の結果は RRF で合算する。
+#   kind      : "fts"（索引を引く。既定）か "grep"（索引なし。部分一致の数で並べる）
+#   index     : 引く索引（indexes の名前）
+#   query     : クエリ語の作り方。"keywords"（空白区切りのまま）/ "tokens"（分かち書き）/ "trigram"（分かち書き + 短い語を捨てる）
+#   tokenizer : query が tokens / trigram のときの分かち書き（tokenizers の名前）
+#   min_len   : query = "trigram" で残す語の最短の長さ（既定 3）
+#   rerank    : "coord" で「当たったクエリ語の種類数」で並べ直す
+#   weight    : RRF で掛ける重み（既定 1.0）
+
+[modes.unicode61]
+retrievers = [{ index = "unicode61", query = "keywords" }]
+
+[modes.trigram]
+retrievers = [{ index = "trigram", query = "trigram", tokenizer = "guard" }]
+
+[modes.mecab]
+retrievers = [{ index = "mecab", query = "tokens", tokenizer = "plain" }]
+
+[modes.mecab_guard]
+retrievers = [{ index = "mecab_guard", query = "tokens", tokenizer = "guard" }]
+
+[modes.hybrid]
+retrievers = [
+  { index = "mecab_guard", query = "tokens", tokenizer = "guard" },
+  { index = "trigram", query = "trigram", tokenizer = "guard" },
+]
+
+[modes.grep]
+retrievers = [{ kind = "grep" }]
+
+[modes.mg_coord]
+retrievers = [{ index = "mecab_guard", query = "tokens", tokenizer = "guard_whole", rerank = "coord" }]
+
+[modes.hybrid_coord]
+retrievers = [
+  { index = "mecab_guard", query = "tokens", tokenizer = "guard_whole", rerank = "coord" },
+  { index = "trigram", query = "trigram", tokenizer = "guard" },
+]

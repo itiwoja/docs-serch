@@ -59,9 +59,11 @@ class KeywordScanRetriever:
         return [cid for *_, cid in scored[:limit]]
 
 
-def reciprocal_rank_fusion(lists: list[list[ChunkId]], k: int = 60) -> list[ChunkId]:
+def reciprocal_rank_fusion(lists: list[list[ChunkId]], k: int = 60,
+                           weights: list[float] | None = None) -> list[ChunkId]:
     score: dict[ChunkId, float] = {}
-    for lst in lists:
+    for i, lst in enumerate(lists):
+        w = weights[i] if weights else 1.0
         for rank, cid in enumerate(lst):
-            score[cid] = score.get(cid, 0) + 1 / (k + rank + 1)
+            score[cid] = score.get(cid, 0) + w / (k + rank + 1)
     return sorted(score, key=lambda c: -score[c])

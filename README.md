@@ -14,6 +14,23 @@
 
 前と同じ入口（`kc.py`・`eval.py`・`mcp_server.py`）も残してあり、中でこのパッケージを呼ぶ。
 
+## 設定の切り替え（`kc.toml`）
+
+索引（FTS5 の tokenize・bm25 の title の重み）、分かち書き（識別子の保護・捨てる品詞）、MeCab の辞書、検索方式（どの索引をどう組み合わせるか・RRF の重み）、候補数や RRF の k を `kc.toml` に書く。キーの説明は `kc.toml` のコメントにある。
+
+```sh
+KC=".venv/bin/python -m knowledge_center"
+$KC config                                                    # 最終的な設定を表示
+$KC --set search.rrf_k=30 eval --modes hybrid                 # 1 か所だけ上書き（検索側の値は ingest 不要）
+$KC --set db=:memory: --set 'indexes.trigram.tokenize="trigram remove_diacritics 1"' eval --ingest   # 索引を変えて、メモリ上で取り込んで評価
+$KC --config configs/experiment.toml eval --ingest --modes hybrid,hybrid_porter,hybrid_w   # 別ファイル（extends で kc.toml を引き継ぐ）
+```
+
+- `--set` の値は TOML として読む（読めなければ文字列）。表も書ける：`--set "modes.x={retrievers=[{index='trigram',query='trigram',tokenizer='guard'}]}"`
+- 知らないキー・無い索引や分かち書きの名前は、起動時にエラーになる。
+- `indexes`・`tokenizers`・`mecab` を変えたら ingest し直す。DB に索引を作った時の設定のハッシュを残してあり、違えば search / eval で警告が出る。普段の `kc.db` を壊したくなければ `db` を別にするか `:memory:` にする。
+- MCP サーバーは環境変数 `KC_CONFIG` のファイルを読み、`search.default_mode` で引く。
+
 ## 構成（DDD のレイヤー）
 
 依存の向きは interfaces → application → domain ← infrastructure の一方向。domain は SQLite・MeCab・MCP を知らない（`tests` の LayerTest で確かめる）。
@@ -24,13 +41,13 @@
 | application | `knowledge_center/application/` | ユースケース：IngestCorpus・SearchKnowledge・EvaluateSearch |
 | infrastructure | `knowledge_center/infrastructure/` | SQLite FTS5（`sqlite_store.py`）、fugashi（`fugashi_analyzer.py`）、フォルダの読み込み（`filesystem_corpus.py`） |
 | interfaces | `knowledge_center/interfaces/` | CLI（`cli.py`）、MCP サーバー（`mcp_server.py`・`query_guide.md`） |
-| 組み立て | `knowledge_center/bootstrap.py` | 検索方式ごとの Retriever の組（hybrid = mecab_guard + trigram など）とポートの実装を差し込む |
+| 組み立て | `knowledge_center/config.py`・`bootstrap.py` | `kc.toml` を読んで検証し、その通りに索引・分かち書き・検索方式ごとの Retriever の組を作ってポートに差し込む |
 
 ## 用語
 
 - **資料**：コーパスの 1 ファイル。直下のフォルダ名が種類（knowledge / specs / logs）
 - **チャンク**：検索の単位。ナレッジは 1 件まるごと、仕様書は `## ` の見出しごと、ログは空行で区切ったブロックごと
-- **索引**：unicode61・trigram・mecab・mecab_guard の 4 つ。同じチャンクを形を変えて入れる
+- **索引**：既定は unicode61・trigram・mecab・mecab_guard の 4 つ（`kc.toml` の `indexes`）。同じチャンクを形を変えて入れる
 - **検索方式**：どの索引をどう組み合わせるか。複数のクエリ・複数の索引の結果は RRF で合算する
 
-検索方式を足すときは、`domain/retrieval.py` に Retriever を書き、`bootstrap.py` の `strategies` に登録して、`SearchMode` に値を足す。
+既にある部品の組み合わせでよければ `kc.toml` の `modes` に足すだけでよい。新しい並べ方を作るときは、`domain/retrieval.py` に Retriever を書き、`config.py` の `RetrieverSettings` と `bootstrap.py` の `retriever()` で設定から選べるようにする。

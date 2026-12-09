@@ -68,23 +68,15 @@ class Chunk:
         return Chunk(self.path, self.type, self.title, self.heading, self.body, cid)
 
 
-class SearchMode(StrEnum):
-    UNICODE61 = "unicode61"        # 素の文章を unicode61 で索引（日本語は区切れない基準線）
-    TRIGRAM = "trigram"            # 素の文章を trigram で索引（部分一致）
-    MECAB = "mecab"                # MeCab で分かち書きしてから索引
-    MECAB_GUARD = "mecab_guard"    # 識別子・エラーコードを 1 語のまま守ってから分かち書き
-    HYBRID = "hybrid"              # mecab_guard と trigram を RRF で合算
-    GREP = "grep"                  # 索引なし。キーワードの部分一致の数で並べる
-    MG_COORD = "mg_coord"          # mecab_guard を「当たったクエリ語の種類数」で並べ直す
-    HYBRID_COORD = "hybrid_coord"  # mg_coord と trigram を RRF
+SearchMode = str  # 検索方式の名前（設定の modes のキー。例：hybrid・grep・mecab_guard）
 
 
 @dataclass(frozen=True)
 class SearchQuery:
-    """1 回の検索の依頼。キーワード列を 1 本以上。複数あれば RRF で合算する。"""
+    """1 回の検索の依頼。キーワード列を 1 本以上。複数あれば RRF で合算する。mode が None なら既定の検索方式。"""
 
     keywords: tuple[str, ...]
-    mode: SearchMode = SearchMode.HYBRID
+    mode: SearchMode | None = None
     limit: int = 5
 
     def __post_init__(self):

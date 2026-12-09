@@ -1,0 +1,31 @@
+# 試すための設定の例：kc.toml を引き継いで、違うところだけを書く。
+#   .venv/bin/python -m knowledge_center --config configs/experiment.toml eval --ingest --modes hybrid,hybrid_porter,hybrid_w
+# db を別にしておくと、kc.db（普段の索引）を作り直さずに済む。
+
+extends = "../kc.toml"
+db = ":memory:"
+
+[search]
+rrf_k = 30
+
+# 索引を足す：英語の語形をそろえる porter と、大文字小文字を区別する trigram
+[indexes.porter]
+tokenize = "porter unicode61 tokenchars '-_.:/'"
+analyzer = "guard"
+
+[indexes.trigram_cs]
+tokenize = "trigram case_sensitive 1"
+analyzer = "normalize"
+
+[modes.hybrid_porter]
+retrievers = [
+  { index = "porter", query = "tokens", tokenizer = "guard" },
+  { index = "trigram", query = "trigram", tokenizer = "guard" },
+]
+
+# trigram の重みを半分にした hybrid
+[modes.hybrid_w]
+retrievers = [
+  { index = "mecab_guard", query = "tokens", tokenizer = "guard" },
+  { index = "trigram", query = "trigram", tokenizer = "guard", weight = 0.5 },
+]

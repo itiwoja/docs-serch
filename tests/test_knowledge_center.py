@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import ast
+import tempfile
 import unittest
 from pathlib import Path
 
 from knowledge_center.bootstrap import build_app
+from knowledge_center.config import ConfigError, load_config
 from knowledge_center.domain.analysis import JapaneseTokenizer, Morpheme, TrigramTerms
 from knowledge_center.domain.chunking import chunk_document
-from knowledge_center.domain.model import (DocumentFormat, DocumentType, SearchMode, SearchQuery,
-                                           SourceDocument)
+from knowledge_center.domain.model import DocumentFormat, DocumentType, SearchQuery, SourceDocument
 from knowledge_center.domain.retrieval import reciprocal_rank_fusion
 
 PKG = Path(__file__).resolve().parent.parent / "knowledge_center"
@@ -75,24 +76,84 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(reciprocal_rank_fusion([[1, 2], [3, 2]])[0], 2)
 
 
+CORPUS = [
+    doc("k/a.md", "knowledge", "# 冪等キー\nHB-1024 は 本文 が 違う 再送"),
+    doc("k/b.md", "knowledge", "# 接続\nECONNRESET は keepalive を 見直す"),
+]
+
+
+def memory_app(*overrides):
+    app = build_app(morph=FakeMorph(), config=load_config(None, ["db=':memory:'", *overrides]))
+    app.ingest_corpus(FakeCorpus(CORPUS))
+    return app
+
+
 class SearchUseCaseTest(unittest.TestCase):
     def setUp(self):
-        self.app = build_app(":memory:", morph=FakeMorph())
-        n = self.app.ingest.execute(FakeCorpus([
-            doc("k/a.md", "knowledge", "# 冪等キー\nHB-1024 は 本文 が 違う 再送"),
-            doc("k/b.md", "knowledge", "# 接続\nECONNRESET は keepalive を 見直す"),
-        ]))
-        self.assertEqual(n, 2)
+        self.app = memory_app()
 
     def test_every_mode_finds_identifier(self):
-        for mode in SearchMode:
+        self.assertIn("hybrid", self.app.search.modes)
+        for mode in self.app.search.modes:
             with self.subTest(mode=mode):
                 hits = self.app.search.execute(SearchQuery(("HB-1024 再送",), mode, 1))
                 self.assertEqual(hits[0].chunk.path, "k/a.md")
 
     def test_multiple_queries_are_fused(self):
-        hits = self.app.search.execute(SearchQuery(("ECONNRESET", "keepalive"), SearchMode.HYBRID, 5))
+        hits = self.app.search.execute(SearchQuery(("ECONNRESET", "keepalive"), "hybrid", 5))
         self.assertEqual(hits[0].chunk.path, "k/b.md")
+
+    def test_default_mode_and_unknown_mode(self):
+        self.assertEqual(self.app.search.default_mode, "hybrid")
+        self.assertEqual(self.app.search.execute(SearchQuery(("keepalive",)))[0].chunk.path, "k/b.md")
+        with self.assertRaises(ValueError):
+            self.app.search.execute(SearchQuery(("keepalive",), "nope"))
+
+    def test_index_is_fresh_after_ingest(self):
+        self.assertIsNone(self.app.index_warning())
+
+
+class ConfigTest(unittest.TestCase):
+    def test_set_overrides_value(self):
+        cfg = load_config(None, ["search.rrf_k=30", "indexes.trigram.tokenize=trigram case_sensitive 1"])
+        self.assertEqual(cfg.search.rrf_k, 30)
+        self.assertEqual(cfg.indexes["trigram"].tokenize, "trigram case_sensitive 1")
+
+    def test_new_mode_and_index_from_set(self):
+        app = memory_app("indexes.porter={tokenize='porter unicode61', analyzer='normalize'}",
+                         "modes.porter_tri={retrievers=[{index='porter'},{index='trigram',query='trigram',tokenizer='guard',weight=0.5}]}")
+        hits = app.search.execute(SearchQuery(("keepalive",), "porter_tri", 1))
+        self.assertEqual(hits[0].chunk.path, "k/b.md")
+
+    def test_unknown_key_is_rejected(self):
+        with self.assertRaises(ConfigError):
+            load_config(None, ["search.rrfk=30"])
+        with self.assertRaises(ConfigError):
+            load_config(None, ["modes.x={retrievers=[{index='missing'}]}"])
+
+    def test_extends_merges(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "exp.toml"
+            root = Path(__file__).resolve().parent.parent / "kc.toml"
+            p.write_text(f'extends = "{root}"\n[search]\ndefault_mode = "trigram"\n', encoding="utf-8")
+            cfg = load_config(p)
+        self.assertEqual(cfg.search.default_mode, "trigram")
+        self.assertIn("hybrid", cfg.modes)
+        self.assertEqual(cfg.search.candidates, 50)
+
+    def test_index_settings_change_is_detected(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = str(Path(d) / "t.db")
+            app = build_app(morph=FakeMorph(), config=load_config(None, [f"db='{db}'"]))
+            app.ingest_corpus(FakeCorpus(CORPUS))
+            app.store.close()
+            same = build_app(morph=FakeMorph(), config=load_config(None, [f"db='{db}'", "search.rrf_k=10"]))
+            self.assertIsNone(same.index_warning())
+            same.store.close()
+            changed = build_app(morph=FakeMorph(), config=load_config(
+                None, [f"db='{db}'", "tokenizers.guard.identifier_parts=false"]))
+            self.assertIsNotNone(changed.index_warning())
+            changed.store.close()
 
 
 class LayerTest(unittest.TestCase):

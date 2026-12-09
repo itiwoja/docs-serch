@@ -2,25 +2,23 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from ..domain.analysis import IndexName
 from ..domain.model import Chunk, ChunkId, DocumentType
 from ..domain.ports import IndexMatch
 
-TITLE_WEIGHT = 3.0  # bm25 で title 列を本文の何倍重くするか
 
-TOKENIZERS = {
-    IndexName.UNICODE61: "tokenize='unicode61'",
-    IndexName.TRIGRAM: "tokenize='trigram'",
-    IndexName.MECAB: "tokenize=\"unicode61 tokenchars '-_.:/'\"",  # 分かち書き済みの語を空白で区切る
-    IndexName.MECAB_GUARD: "tokenize=\"unicode61 tokenchars '-_.:/'\"",
-}
+@dataclass(frozen=True)
+class Fts5Table:
+    tokenize: str            # FTS5 の tokenize= に渡す文字列（例：unicode61、trigram、unicode61 tokenchars '-_.:/'）
+    title_weight: float = 3.0  # bm25 で title 列を本文の何倍重くするか
 
 
 def _table(index: IndexName) -> str:
-    return f"f_{index.value}"
+    return f"f_{index}"
 
 
 def _quote(term: str) -> str:
@@ -30,22 +28,39 @@ def _quote(term: str) -> str:
 class SqliteKnowledgeStore:
     """ChunkRepository・FullTextIndex・KnowledgeStore を 1 つの DB で実装する。"""
 
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, tables: Mapping[IndexName, Fts5Table]):
         self._con = sqlite3.connect(path)
+        self._tables = dict(tables)
         self._create()
 
     def _create(self):
         ddl = ["CREATE TABLE IF NOT EXISTS chunks(id INTEGER PRIMARY KEY, type TEXT, path TEXT,"
-               " title TEXT, heading TEXT, body TEXT)"]
-        ddl += [f"CREATE VIRTUAL TABLE IF NOT EXISTS {_table(i)} USING fts5(title, body, {tok})"
-                for i, tok in TOKENIZERS.items()]
-        self._con.executescript(";\n".join(ddl) + ";")
+               " title TEXT, heading TEXT, body TEXT)",
+               "CREATE TABLE IF NOT EXISTS kc_meta(key TEXT PRIMARY KEY, value TEXT)"]
+        ddl += [f"CREATE VIRTUAL TABLE IF NOT EXISTS {_table(i)} USING fts5(title, body, tokenize={_quote(t.tokenize)})"
+                for i, t in self._tables.items()]
+        try:
+            self._con.executescript(";\n".join(ddl) + ";")
+        except sqlite3.OperationalError as e:
+            raise ValueError(f"FTS5 の索引を作れない（tokenize の設定を確かめる）: {e}") from None
 
     # KnowledgeStore
     def reset(self) -> None:
-        self._con.executescript("DROP TABLE IF EXISTS chunks;" +
-                                "".join(f"DROP TABLE IF EXISTS {_table(i)};" for i in TOKENIZERS))
+        old = [r[0] for r in self._con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND sql LIKE 'CREATE VIRTUAL TABLE%' AND name LIKE 'f\\_%' ESCAPE '\\'")]
+        self._con.executescript("DROP TABLE IF EXISTS chunks; DROP TABLE IF EXISTS kc_meta;" +
+                                "".join(f"DROP TABLE IF EXISTS {_quote(t)};" for t in old))
         self._create()
+
+    def get_meta(self, key: str) -> str | None:
+        r = self._con.execute("SELECT value FROM kc_meta WHERE key=?", (key,)).fetchone()
+        return r[0] if r else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        self._con.execute("INSERT OR REPLACE INTO kc_meta(key, value) VALUES(?, ?)", (key, value))
+
+    def count(self) -> int:
+        return self._con.execute("SELECT count(*) FROM chunks").fetchone()[0]
 
     def commit(self) -> None:
         self._con.commit()
@@ -82,7 +97,7 @@ class SqliteKnowledgeStore:
             return []
         t = _table(index)
         sql = (f"SELECT rowid, title || ' ' || body FROM {t} WHERE {t} MATCH ?"
-               f" ORDER BY bm25({t}, {TITLE_WEIGHT}, 1.0) LIMIT ?")
+               f" ORDER BY bm25({t}, {float(self._tables[index].title_weight)}, 1.0) LIMIT ?")
         try:
             rows = self._con.execute(sql, (" OR ".join(_quote(x) for x in terms), limit)).fetchall()
         except sqlite3.OperationalError:
